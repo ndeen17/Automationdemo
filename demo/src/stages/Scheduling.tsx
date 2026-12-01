@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { REF } from '../data';
 import { useDemo } from '../context';
 import { Actions, Msg, Rows, StageShell } from '../ui';
 
@@ -13,33 +12,33 @@ export default function Scheduling() {
   function book(team: string, slotDay: number) {
     const slot = `Day ${slotDay}, 10:00 to 12:00`;
     setRun({ team, slotDay, slot });
-    addLog('System', `Matched: ${team}, Sample Resource 07, ${slot}`, 1);
-    addLog('System', 'Resources booked and calendar invites sent', 1);
+    addLog('System', `Found ${team}, Equipment 07, ${slot}`, 1);
+    addLog('System', 'Booked it and sent calendar invites', 1);
     setPhase('booked');
   }
 
   function match() {
-    addLog('System', 'Read test type, priority and requirements', 30);
+    addLog('System', 'Read what the test needs', 30);
     if (has('noSlot')) {
-      addLog('System', 'No slot fits the target date (Day 3). Scheduler alerted', 1, true);
+      addLog('System', 'No time free before Day 3: told the scheduler', 1, true);
       setPhase('noSlot');
       return;
     }
-    book('Test Team B', 2);
+    book('Team B', 2);
   }
 
   function addCapacity() {
-    addLog('Scheduler', 'Added capacity: extra session opened on Day 4', 25, true);
-    addLog('System', 'Requester shown revised date: Day 4', 1, true);
+    addLog('Scheduler', 'Opened an extra slot on Day 4', 25, true);
+    addLog('System', 'Showed the requester the new date: Day 4', 1, true);
     setRun({ revisedDate: true });
-    book('Test Team B', 4);
+    book('Team B', 4);
   }
 
   function decline() {
-    addLog('Test team', `${run.team} declined the booking (team unavailable, sample)`, 40, true);
-    addLog('System', 'Declined booking re-entered matching automatically', 1, true);
+    addLog('Test team', `${run.team} turned down the booking`, 40, true);
+    addLog('System', 'Looked for another team automatically', 1, true);
     setDeclinedOnce(true);
-    book('Test Team C', run.slotDay);
+    book('Team C', run.slotDay);
   }
 
   function accept() {
@@ -49,48 +48,39 @@ export default function Scheduling() {
 
   const mustDecline = has('declined') && !declinedOnce;
   const active = phase === 'start' ? 1 : phase === 'booked' ? 5 : phase === 'accepted' ? 6 : 3;
-  const exceptionAt = phase === 'noSlot' ? 3 : undefined;
   const role = phase === 'noSlot' ? 'Scheduler' : phase === 'start' ? 'System' : 'Test team';
-
-  const requirements = (
-    <Rows
-      rows={[
-        ['Reference', REF],
-        ['Test type', 'Sample Test Type 1'],
-        ['Needs', '2 trained testers, Sample Resource 07 (or equivalent), 2 hours'],
-        ['Target date', 'By Day 3 (sample service level)'],
-      ]}
-    />
-  );
 
   return (
     <StageShell
       idx={1}
       role={role}
-      title={phase === 'accepted' ? 'Schedule confirmed' : 'Automatic scheduling'}
-      sub="A rules engine matches the test type to people, equipment and open slots."
+      title={phase === 'accepted' ? 'Booking confirmed' : phase === 'start' ? 'Find a time' : 'Booked'}
+      sub="The system works out who, what and when. No back-and-forth emails."
       active={active}
-      exceptionAt={exceptionAt}
-      showException={phase === 'noSlot' || declinedOnce}
+      problemAt={phase === 'noSlot' ? 3 : undefined}
     >
+      {(phase === 'start' || phase === 'noSlot') && (
+        <Rows
+          rows={[
+            ['What the test needs', '2 trained testers, Equipment 07, 2 hours'],
+            ['Needed by', 'Day 3'],
+          ]}
+        />
+      )}
+
       {phase === 'start' && (
-        <>
-          {requirements}
-          <Actions>
-            <button onClick={match}>Run automatic matching</button>
-          </Actions>
-        </>
+        <Actions>
+          <button onClick={match}>Find a time</button>
+        </Actions>
       )}
 
       {phase === 'noSlot' && (
         <>
-          {requirements}
           <Msg tone="warn">
-            <b>No slot fits before the target date.</b> All matching teams and equipment are booked until Day 4. The
-            scheduler has been alerted to reprioritise or add capacity.
+            <b>No time is free before Day 3.</b> Everyone who can do this test is booked. The scheduler has been told.
           </Msg>
           <Actions>
-            <button onClick={addCapacity}>Scheduler adds capacity on Day 4</button>
+            <button onClick={addCapacity}>Scheduler opens an extra slot on Day 4</button>
           </Actions>
         </>
       )}
@@ -100,31 +90,31 @@ export default function Scheduling() {
           <Rows
             rows={[
               ['Team', run.team],
-              ['Equipment', 'Sample Resource 07'],
-              ['Slot', run.slot],
-              ['Invites', 'Sent automatically (simulated)'],
+              ['Equipment', 'Equipment 07'],
+              ['When', run.slot],
+              ['Calendar invites', 'Sent'],
             ]}
           />
-          {run.revisedDate && <Msg tone="info">The requester can see the revised date (Day 4) on their request.</Msg>}
+          {run.revisedDate && <Msg tone="info">The requester can see the new date (Day 4).</Msg>}
           {declinedOnce && phase === 'booked' && (
-            <Msg tone="info">Test Team B declined. The booking went back into matching and was offered to Test Team C.</Msg>
+            <Msg tone="info">Team B couldn’t do it, so the system found another team straight away.</Msg>
           )}
           {phase === 'booked' && (
             <Actions>
               {mustDecline ? (
                 <button className="warnbtn" onClick={decline}>
-                  Decline booking (team unavailable)
+                  Team B turns it down
                 </button>
               ) : (
-                <button onClick={accept}>Accept booking</button>
+                <button onClick={accept}>Accept the booking</button>
               )}
             </Actions>
           )}
           {phase === 'accepted' && (
             <>
-              <Msg tone="ok">Booking accepted. Confirmed schedule recorded.</Msg>
+              <Msg tone="ok">Booking accepted.</Msg>
               <Actions>
-                <button onClick={next}>Go to start time →</button>
+                <button onClick={next}>Next: testing →</button>
               </Actions>
             </>
           )}

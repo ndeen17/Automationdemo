@@ -27,36 +27,37 @@ const STAGE_VIEWS = [Request, Scheduling, Execution, Analysis, Review, Reporting
 
 /** Main-path audit entries for stages skipped over when the presenter jumps ahead. */
 function cannedLog(upTo: number, unusual: boolean): [number, string, string, number][] {
-  const all: [number, string, string, number][] = [
-    [0, 'Requester', 'Request form submitted', 3],
-    [0, 'System', 'Mandatory fields and attachment present; eligible; no duplicate found', 1],
-    [0, 'System', `Test record created with reference ${REF}`, 1],
-    [0, 'System', 'Requester notified; validated test order passed to scheduling', 1],
-    [1, 'System', 'Read test type, priority and requirements', 30],
-    [1, 'System', 'Matched: Test Team B, Sample Resource 07, Day 2, 10:00 to 12:00', 1],
-    [1, 'System', 'Resources booked and calendar invites sent', 1],
-    [1, 'Test team', 'Test Team B accepted the booking', 20],
-    [2, 'System', 'Guided checklist released at start time', 0], // clock jumps to the Day 2 slot (see begin)
-    [2, 'Test team', 'Test carried out to procedure; checklist complete', 95],
-    [2, 'System', 'Results captured from Instrument SR-07 and logs', 1],
-    [2, 'System', 'Data complete', 1],
-    [2, 'System', 'Time-stamped results submitted for analysis', 1],
-    [3, 'System', 'Loaded results and Sample Test Type 1 criteria', 1],
-    [3, 'System', 'Automated calculations run', 1],
+  type E = [number, string, string, number];
+  const all: E[] = [
+    [0, 'Requester', 'Sent the request form', 3],
+    [0, 'System', 'Checked the form: complete and not a repeat', 1],
+    [0, 'System', `Gave it reference number ${REF}`, 1],
+    [0, 'System', 'Confirmed to the requester and passed it on for scheduling', 1],
+    [1, 'System', 'Read what the test needs', 30],
+    [1, 'System', 'Found Team B, Equipment 07, Day 2, 10:00 to 12:00', 1],
+    [1, 'System', 'Booked it and sent calendar invites', 1],
+    [1, 'Test team', 'Team B accepted the booking', 20],
+    [2, 'System', 'Gave the team the checklist at the start time', 0], // clock jumps to the Day 2 slot (see begin)
+    [2, 'Test team', 'Did the test and completed the checklist', 95],
+    [2, 'System', 'Saved the results straight from Equipment 07', 1],
+    [2, 'System', 'Checked all results are in', 1],
+    [2, 'System', 'Sent the results for checking', 1],
+    [3, 'System', 'Loaded the results and the rules for Test type 1', 1],
+    [3, 'System', 'Did the calculations', 1],
     ...(unusual
       ? ([
-          [3, 'System', 'Anomaly flagged: Sample measure B = 9 (limit 5 or less)', 1],
-          [3, 'Engineer', 'Cause recorded (sample)', 35],
-        ] as [number, string, string, number][])
-      : ([[3, 'System', 'Pass or fail rules applied: all checks passed', 1]] as [number, string, string, number][])),
-    [3, 'System', 'Evaluated results sent to review', 1],
+          [3, 'System', 'Found a problem: Reading B is 9, the limit is 5', 1],
+          [3, 'Engineer', 'Recorded the cause', 35],
+        ] as E[])
+      : ([[3, 'System', 'Compared results with the rules: all passed', 1]] as E[])),
+    [3, 'System', 'Sent the results for approval', 1],
     ...(unusual
       ? ([
-          [4, 'Reviewer 1', 'Finding confirmed', 180],
-          [4, 'Reviewer 2', 'Finding confirmed', 60],
-        ] as [number, string, string, number][])
-      : ([[4, 'System', 'Risk Low: auto-approved under the sample routine policy', 2]] as [number, string, string, number][])),
-    [4, 'System', 'Requester notified; outcome released to reporting', 1],
+          [4, 'Approver 1', 'Confirmed the problem', 180],
+          [4, 'Approver 2', 'Confirmed the problem', 60],
+        ] as E[])
+      : ([[4, 'System', 'Rated it routine and approved it automatically', 2]] as E[])),
+    [4, 'System', 'Told the requester and passed it on for the report', 1],
   ];
   return all.filter(([s]) => s < upTo);
 }
@@ -122,13 +123,18 @@ export default function App() {
     <DemoContext.Provider value={demo}>
       <header className="top">
         <div className="brand">
-          <b>Integrity Testing Workflow</b>
-          <span>End-to-end automation · concept</span>
+          <b>Integrity Testing</b>
         </div>
         <div className="top-right">
-          {inRun && (
+          {inRun && view !== MEASURES && (
             <span className="viewing">
-              Viewing as <b>{role}</b>
+              {role === 'System' ? (
+                <b>Automatic: no one needed</b>
+              ) : (
+                <>
+                  Screen for: <b>{role}</b>
+                </>
+              )}
             </span>
           )}
           {inRun && (
@@ -180,20 +186,18 @@ function AuditPanel({ log }: { log: LogEntry[] }) {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
   }, [log.length]);
   return (
-    <aside className="audit" aria-label="Audit trail">
+    <aside className="audit" aria-label="Activity record">
       <div className="audit-head">
-        <b>Audit trail</b>
-        <span>{REF} · recorded automatically</span>
+        <b>Activity record</b>
+        <span>Every step is saved automatically</span>
       </div>
       {log.length === 0 ? (
-        <p className="note">Entries appear here as the request moves through the process.</p>
+        <p className="note">Steps appear here as the request moves along.</p>
       ) : (
         <ol ref={list}>
           {log.map((e, i) => (
             <li key={i} className={e.exception ? 'exc' : ''}>
-              <span className="when">
-                {e.time} · {e.stage}
-              </span>
+              <span className="when">{e.time}</span>
               <span>
                 <b>{e.actor}:</b> {e.text}
               </span>
@@ -201,7 +205,7 @@ function AuditPanel({ log }: { log: LogEntry[] }) {
           ))}
         </ol>
       )}
-      <p className="note small">Amber entries are exception paths.</p>
+      <p className="note small">Yellow means something needed attention.</p>
     </aside>
   );
 }

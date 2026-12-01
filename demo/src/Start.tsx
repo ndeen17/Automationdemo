@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { STAGES, type ExceptionDef, type ExceptionId } from './data';
 import type { Scenario } from './context';
-import { Actions } from './ui';
 
 interface Props {
   initial: Scenario;
@@ -10,83 +9,89 @@ interface Props {
 }
 
 export default function Start({ initial, exceptions, onStart }: Props) {
-  const [unusual, setUnusual] = useState(initial.unusual);
+  const [problem, setProblem] = useState(initial.unusual);
   const [picked, setPicked] = useState<ExceptionId[]>(initial.exceptions);
 
-  const available = (e: ExceptionDef) => !e.unusualOnly || unusual;
-  const toggle = (id: ExceptionId) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const available = (e: ExceptionDef) => !e.problemOnly || problem;
+  const toggle = (id: ExceptionId) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   function start() {
-    onStart({ unusual, exceptions: picked.filter((id) => available(exceptions.find((e) => e.id === id)!)) });
+    onStart({ unusual: problem, exceptions: picked.filter((id) => available(exceptions.find((e) => e.id === id)!)) });
   }
 
   return (
     <section className="card start">
-      <h1>Integrity testing: what end-to-end automation could look like</h1>
+      <h1>Integrity testing, made automatic</h1>
       <p className="lead">
-        Follow one sample request, <b>IT-DEMO-001</b>, through all six stages, from request to closure. Each screen shows the
-        steps for that stage, and the audit trail builds up alongside as you go.
+        Today, each test is passed from person to person by hand. Work waits in inboxes, and it’s hard to know where
+        anything is.
+      </p>
+      <p className="lead">
+        This demo shows how one system could move a test from start to finish on its own. It brings people in only
+        when they’re needed and keeps a record of every step.
       </p>
 
-      <ol className="overview">
+      <ol className="journey">
         {STAGES.map((s, i) => (
           <li key={s.name}>
             <span className="num">{i + 1}</span>
-            {s.name}
+            <span>
+              <b>{s.name}</b>
+              {s.blurb}
+            </span>
           </li>
         ))}
       </ol>
 
-      <h3>1. Choose the result</h3>
+      <h3>Pick an example</h3>
       <div className="choices">
-        <label className={`choice ${!unusual ? 'sel' : ''}`}>
-          <input type="radio" name="sc" checked={!unusual} onChange={() => setUnusual(false)} />
+        <label className={`choice ${!problem ? 'sel' : ''}`}>
+          <input type="radio" name="sc" checked={!problem} onChange={() => setProblem(false)} />
           <span>
-            <b>Routine result</b>
-            All checks pass and the result is approved automatically under a sample policy.
+            <b>Everything passes</b>
+            The system handles it all. No one needs to step in.
           </span>
         </label>
-        <label className={`choice ${unusual ? 'sel' : ''}`}>
-          <input type="radio" name="sc" checked={unusual} onChange={() => setUnusual(true)} />
+        <label className={`choice ${problem ? 'sel' : ''}`}>
+          <input type="radio" name="sc" checked={problem} onChange={() => setProblem(true)} />
           <span>
-            <b>Unusual result</b>
-            An anomaly is flagged, an engineer records the cause, and two reviewers decide in parallel.
+            <b>A problem is found</b>
+            An engineer looks into it, and two people approve the result.
           </span>
         </label>
       </div>
 
-      <h3>2. Add exception paths (optional)</h3>
-      <p className="note">Each one adds a short detour at its stage. Leave them all off for the quickest run.</p>
-      <div className="exc-list">
+      <details className="extras">
+        <summary>Extra situations to show (optional){picked.length > 0 && ` · ${picked.length} chosen`}</summary>
+        <p className="note">Each one adds a short detour showing how the system handles it.</p>
         {exceptions.map((e) => {
           const ok = available(e);
           return (
             <label key={e.id} className={`check ${ok ? '' : 'disabled'}`}>
               <input type="checkbox" disabled={!ok} checked={ok && picked.includes(e.id)} onChange={() => toggle(e.id)} />
-              <span className="exc-stage">{STAGES[e.stage].name}</span>
               <span>
                 {e.label}
-                {!ok && <em> (unusual result only)</em>}
+                {!ok && <em> (only with “A problem is found”)</em>}
               </span>
             </label>
           );
         })}
-      </div>
-      <Actions>
-        <button onClick={start}>Start the demo →</button>
-        <button className="alt" onClick={() => setPicked(exceptions.map((e) => e.id))}>
-          Select all exceptions
-        </button>
-        <button className="alt" onClick={() => setPicked([])}>
-          Clear
-        </button>
-      </Actions>
+        <div className="extras-links">
+          <button className="link" onClick={() => setPicked(exceptions.map((e) => e.id))}>
+            Choose all
+          </button>
+          <button className="link" onClick={() => setPicked([])}>
+            Clear
+          </button>
+        </div>
+      </details>
 
-      <p className="legend">
-        Step labels: <span className="kind k-person">Person</span>{' '}
-        <span className="kind k-system">System</span> <span className="kind k-decision">Decision</span>
-      </p>
+      <div className="actions">
+        <button className="big" onClick={start}>
+          Start the demo →
+        </button>
+      </div>
+      <p className="note small">Takes about 5 minutes. All names and numbers are examples.</p>
     </section>
   );
 }

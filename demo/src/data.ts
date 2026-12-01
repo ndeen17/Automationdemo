@@ -1,100 +1,78 @@
-// Process content taken from the proposal deck (slides 7 to 12, 16 and 18).
-// Everything else in the demo (names, values, counts, criteria) is made up for the demo.
-
-export type Kind = 'Person' | 'System' | 'Decision';
+// The six stages and their steps, in plain English.
+// All names, values and counts in the demo are made-up examples.
 
 export interface StageDef {
   name: string;
-  trigger: string;
-  output: string;
-  steps: { kind: Kind; text: string }[];
-  exception: string;
+  blurb: string;
+  steps: { text: string; auto: boolean }[];
 }
 
 export const STAGES: StageDef[] = [
   {
     name: 'Request',
-    trigger: 'a test need is raised',
-    output: 'a validated test order',
+    blurb: 'Someone asks for a test using an online form.',
     steps: [
-      { kind: 'Person', text: 'Requester submits a digital request form' },
-      { kind: 'System', text: 'Validates mandatory fields and attachments' },
-      { kind: 'Decision', text: 'Eligible and not a duplicate?' },
-      { kind: 'System', text: 'Creates the test record and reference' },
-      { kind: 'System', text: 'Notifies the requester and passes to scheduling' },
+      { text: 'Fill in the request form', auto: false },
+      { text: 'Check nothing is missing', auto: true },
+      { text: 'Check it isn’t a repeat', auto: true },
+      { text: 'Give it a reference number', auto: true },
+      { text: 'Pass it on for scheduling', auto: true },
     ],
-    exception:
-      'Incomplete or duplicate requests return to the requester with the reason. Unresolved requests escalate to the intake owner after the agreed time limit.',
   },
   {
     name: 'Scheduling',
-    trigger: 'a validated test order',
-    output: 'a confirmed schedule',
+    blurb: 'The system finds the right people, equipment and time.',
     steps: [
-      { kind: 'System', text: 'Reads test type, priority and requirements' },
-      { kind: 'System', text: 'Matches people, equipment and open slots' },
-      { kind: 'Decision', text: 'Resources available in time?' },
-      { kind: 'System', text: 'Books resources and sends calendar invites' },
-      { kind: 'Person', text: 'Test team accepts the booking' },
+      { text: 'Read what the test needs', auto: true },
+      { text: 'Find people, equipment and a time', auto: true },
+      { text: 'Check a time is free', auto: true },
+      { text: 'Book it and send invites', auto: true },
+      { text: 'Team accepts the booking', auto: false },
     ],
-    exception:
-      'If no slot fits, the scheduler is alerted to reprioritise or add capacity, and the requester sees the revised date. Declined bookings re-enter matching automatically.',
   },
   {
-    name: 'Execution',
-    trigger: 'a confirmed schedule',
-    output: 'time-stamped results',
+    name: 'Testing',
+    blurb: 'The team does the test. Results are saved straight from the equipment.',
     steps: [
-      { kind: 'System', text: 'Releases the guided checklist at start time' },
-      { kind: 'Person', text: 'Test team runs the test to procedure' },
-      { kind: 'System', text: 'Captures results from instruments and logs' },
-      { kind: 'Decision', text: 'Is the data complete?' },
-      { kind: 'System', text: 'Submits results for analysis' },
+      { text: 'Give the team a checklist', auto: true },
+      { text: 'Team does the test', auto: false },
+      { text: 'Save results from the equipment', auto: true },
+      { text: 'Check no results are missing', auto: true },
+      { text: 'Send results for checking', auto: true },
     ],
-    exception:
-      'If data is missing or the test is interrupted, the system flags a retest, keeps the original record and notifies the test team and scheduler.',
   },
   {
-    name: 'Analysis',
-    trigger: 'submitted results',
-    output: 'evaluated results',
+    name: 'Checking',
+    blurb: 'The system checks the results against the rules.',
     steps: [
-      { kind: 'System', text: 'Loads results and the applicable criteria' },
-      { kind: 'System', text: 'Runs the automated calculations' },
-      { kind: 'System', text: 'Applies pass or fail rules and flags anomalies' },
-      { kind: 'Decision', text: 'Does the result pass?' },
-      { kind: 'System', text: 'Sends evaluated results to review' },
+      { text: 'Load the results and the rules', auto: true },
+      { text: 'Do the calculations', auto: true },
+      { text: 'Compare results with the rules', auto: true },
+      { text: 'Did it pass?', auto: true },
+      { text: 'Send for approval', auto: true },
     ],
-    exception:
-      'A failure or anomaly alerts an engineer with full context. The engineer investigates, records the cause and triggers a retest where needed.',
   },
   {
-    name: 'Review',
-    trigger: 'evaluated results',
-    output: 'an approved outcome',
+    name: 'Approval',
+    blurb: 'Normal results are approved automatically. Anything unusual goes to people.',
     steps: [
-      { kind: 'System', text: 'Scores risk from the result and test type' },
-      { kind: 'Decision', text: 'Routine and within policy?' },
-      { kind: 'System', text: 'Auto-approves and records the decision' },
-      { kind: 'System', text: 'Notifies the requester of the outcome' },
-      { kind: 'System', text: 'Releases the outcome to reporting' },
+      { text: 'Check how serious it is', auto: true },
+      { text: 'Is it routine?', auto: true },
+      { text: 'Approve automatically', auto: true },
+      { text: 'Tell the requester', auto: true },
+      { text: 'Pass it on for the report', auto: true },
     ],
-    exception:
-      'Results that are not routine go to reviewers in parallel, each with a deadline. Reminders and escalation follow a missed deadline, and the decision is recorded before the flow rejoins at step 4.',
   },
   {
-    name: 'Reporting',
-    trigger: 'an approved outcome',
-    output: 'a final report and a closed request',
+    name: 'Report',
+    blurb: 'A report is created and shared, and the request is closed.',
     steps: [
-      { kind: 'System', text: 'Compiles approved results into the template' },
-      { kind: 'System', text: 'Issues the report and updates the dashboard' },
-      { kind: 'Person', text: 'Requester reviews the report' },
-      { kind: 'Decision', text: 'Is a query raised?' },
-      { kind: 'System', text: 'Archives the record and closes the request' },
+      { text: 'Create the report', auto: true },
+      { text: 'Send it and update the overview', auto: true },
+      { text: 'Requester reads the report', auto: false },
+      { text: 'Any questions?', auto: false },
+      { text: 'File it and close the request', auto: true },
     ],
-    exception:
-      'A query is logged against the record and answered by the test team. The report is reissued as a new version, then the flow continues to archive and closure.',
   },
 ];
 
@@ -111,30 +89,25 @@ export interface ExceptionDef {
   id: ExceptionId;
   stage: number;
   label: string;
-  unusualOnly?: boolean;
+  problemOnly?: boolean;
 }
 
 export const EXCEPTIONS: ExceptionDef[] = [
-  { id: 'incomplete', stage: 0, label: 'Incomplete request is returned with the reason' },
-  { id: 'duplicate', stage: 0, label: 'Duplicate request is returned with the reason' },
-  { id: 'noSlot', stage: 1, label: 'No slot fits: scheduler alerted, requester sees revised date' },
-  { id: 'declined', stage: 1, label: 'Test team declines the booking: it re-enters matching' },
-  { id: 'missingData', stage: 2, label: 'Data is missing: retest flagged, original record kept' },
-  {
-    id: 'missedDeadline',
-    stage: 4,
-    label: 'A reviewer misses the deadline: reminder, then escalation',
-    unusualOnly: true,
-  },
-  { id: 'query', stage: 5, label: 'Requester raises a query: answered, report reissued as v2' },
+  { id: 'incomplete', stage: 0, label: 'The form is missing information' },
+  { id: 'duplicate', stage: 0, label: 'The same request was already made' },
+  { id: 'noSlot', stage: 1, label: 'No time is free before the deadline' },
+  { id: 'declined', stage: 1, label: 'The team turns down the booking' },
+  { id: 'missingData', stage: 2, label: 'Some results don’t come through' },
+  { id: 'missedDeadline', stage: 4, label: 'An approver doesn’t reply in time', problemOnly: true },
+  { id: 'query', stage: 5, label: 'The requester has a question about the report' },
 ];
 
 export const SUCCESS_MEASURES = [
-  'End-to-end test cycle time',
-  'Request-to-schedule lead time',
-  'Manual touchpoints per test',
-  'Rework rate',
-  'Report turnaround time',
+  'Time from request to final report',
+  'Time from request to booking',
+  'Number of manual steps per test',
+  'How often work has to be redone',
+  'Time to produce the report',
 ];
 
 export const REF = 'IT-DEMO-001';

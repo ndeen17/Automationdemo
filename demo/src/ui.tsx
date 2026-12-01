@@ -6,16 +6,16 @@ export function Msg({ tone, children }: { tone: 'ok' | 'err' | 'warn' | 'info'; 
   return <div className={`msg ${tone}`}>{children}</div>;
 }
 
-/** Shows the deck's five steps for a stage, with progress. */
+/** The five steps of a stage, showing progress and which ones happen automatically. */
 export function StepRail({
   idx,
   active,
-  exceptionAt,
+  problemAt,
   skipped = [],
 }: {
   idx: number;
   active: number;
-  exceptionAt?: number;
+  problemAt?: number;
   skipped?: number[];
 }) {
   return (
@@ -24,20 +24,21 @@ export function StepRail({
         const n = i + 1;
         const state = skipped.includes(n)
           ? 'skip'
-          : exceptionAt === n
+          : problemAt === n
             ? 'exc'
-            : n < active || (exceptionAt && n < exceptionAt)
+            : n < active || (problemAt && n < problemAt)
               ? 'done'
               : n === active
                 ? 'now'
                 : 'todo';
         return (
           <li key={n} className={`step ${state}`}>
-            <span className={`kind k-${s.kind.toLowerCase()}`}>
-              {state === 'done' ? '✓' : n} · {s.kind}
+            <span className="step-top">
+              <span className="step-n">{state === 'done' ? '✓' : n}</span>
+              <span className={s.auto ? 'who auto' : 'who person'}>{s.auto ? 'Automatic' : 'Person'}</span>
             </span>
             <span className="step-text">{s.text}</span>
-            {state === 'skip' && <span className="skip-note">Not used on this path</span>}
+            {state === 'skip' && <span className="skip-note">Not needed this time</span>}
           </li>
         );
       })}
@@ -51,37 +52,22 @@ interface ShellProps {
   title: string;
   sub?: ReactNode;
   active: number;
-  exceptionAt?: number;
+  problemAt?: number;
   skipped?: number[];
-  showException?: boolean;
   children: ReactNode;
 }
 
-export function StageShell({ idx, role, title, sub, active, exceptionAt, skipped, showException, children }: ShellProps) {
+export function StageShell({ idx, role, title, sub, active, problemAt, skipped, children }: ShellProps) {
   const { setRole } = useDemo();
   useEffect(() => setRole(role), [role, setRole]);
-  const st = STAGES[idx];
   return (
     <section className="card">
       <div className="eyebrow">
-        Stage {idx + 1} of 6 · {st.name}
+        Step {idx + 1} of 6 · {STAGES[idx].name}
       </div>
       <h2>{title}</h2>
       {sub && <p className="sub">{sub}</p>}
-      <StepRail idx={idx} active={active} exceptionAt={exceptionAt} skipped={skipped} />
-      <p className="tio">
-        <span>
-          <b>Trigger:</b> {st.trigger}
-        </span>
-        <span>
-          <b>Output:</b> {st.output}
-        </span>
-      </p>
-      {showException && (
-        <div className="exc-box">
-          <b>Exception path:</b> {st.exception}
-        </div>
-      )}
+      <StepRail idx={idx} active={active} problemAt={problemAt} skipped={skipped} />
       <div className="body">{children}</div>
     </section>
   );
@@ -104,8 +90,4 @@ export function Rows({ rows }: { rows: [ReactNode, ReactNode][] }) {
 
 export function Actions({ children }: { children: ReactNode }) {
   return <div className="actions">{children}</div>;
-}
-
-export function Tag({ children }: { children: ReactNode }) {
-  return <span className="tag">{children}</span>;
 }

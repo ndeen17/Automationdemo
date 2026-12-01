@@ -4,11 +4,11 @@ import { useDemo } from '../context';
 import { Actions, Msg, Rows, StageShell } from '../ui';
 import { readings } from './Execution';
 
-const DEFAULT_CAUSE = 'Reading above the sample limit; setup and instrument checked; retest not needed (sample)';
+const DEFAULT_CAUSE = 'Reading above the limit. Set-up and equipment checked. No need to repeat the test.';
 
 export default function Analysis() {
   const { scenario, addLog, run, setRun, next } = useDemo();
-  const unusual = scenario.unusual;
+  const problem = scenario.unusual;
   const [engineer, setEngineer] = useState(false);
   const [cause, setCause] = useState(DEFAULT_CAUSE);
   const started = useRef(false);
@@ -16,105 +16,105 @@ export default function Analysis() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    addLog('System', 'Loaded results and Sample Test Type 1 criteria', 1);
-    addLog('System', 'Automated calculations run', 1);
-    if (unusual) {
-      addLog('System', 'Anomaly flagged: Sample measure B = 9 (limit 5 or less)', 1, true);
-      addLog('System', 'Engineer alerted with the full record', 1, true);
+    addLog('System', 'Loaded the results and the rules for Test type 1', 1);
+    addLog('System', 'Did the calculations', 1);
+    if (problem) {
+      addLog('System', 'Found a problem: Reading B is 9, the limit is 5', 1, true);
+      addLog('System', 'Alerted an engineer and gave them the full history', 1, true);
     } else {
-      addLog('System', 'Pass or fail rules applied: all checks passed', 1);
+      addLog('System', 'Compared results with the rules: all passed', 1);
     }
-  }, [addLog, unusual]);
+  }, [addLog, problem]);
 
   function send() {
-    if (unusual) {
+    if (problem) {
       setRun({ cause });
-      addLog('Engineer', `Cause recorded: ${cause}`, 35, true);
+      addLog('Engineer', `Recorded the cause: ${cause}`, 35, true);
     }
-    addLog('System', 'Evaluated results sent to review', 1);
+    addLog('System', 'Sent the results for approval', 1);
     next();
   }
 
-  const v = readings(unusual);
-  const results = (
-    <table className="grid">
-      <thead>
-        <tr>
-          <th>Check</th>
-          <th>Criterion (sample)</th>
-          <th>Result</th>
-          <th>Outcome</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Sample measure A</td>
-          <td>80 or more</td>
-          <td>{v[0].value}</td>
-          <td>
-            <span className="pill pass">Pass</span>
-          </td>
-        </tr>
-        <tr className={unusual ? 'flagrow' : ''}>
-          <td>Sample measure B</td>
-          <td>5 or less</td>
-          <td>{v[1].value}</td>
-          <td>{unusual ? <span className="pill fail">Flagged</span> : <span className="pill pass">Pass</span>}</td>
-        </tr>
-      </tbody>
-    </table>
-  );
+  const v = readings(problem);
+
+  if (problem && engineer) {
+    return (
+      <StageShell
+        idx={3}
+        role="Engineer"
+        title="The engineer looks into it"
+        sub="Everything they need is already gathered for them."
+        active={5}
+      >
+        <Rows
+          rows={[
+            ['Request', `${REF} · Unit A · Test type 1`],
+            ['Booking', `${run.team} · Equipment 07 · ${run.slot}`],
+            ['Tries', run.retest ? '2 (first try had a missing reading)' : '1'],
+            ['Past results', 'All passed before'],
+          ]}
+        />
+        <label className="field">
+          What caused it?
+          <input value={cause} onChange={(e) => setCause(e.target.value)} />
+        </label>
+        <Actions>
+          <button onClick={send}>Save and send for approval →</button>
+        </Actions>
+      </StageShell>
+    );
+  }
 
   return (
     <StageShell
       idx={3}
-      role={engineer ? 'Engineer' : 'System'}
-      title={engineer ? 'Engineer investigation' : 'Automatic analysis'}
-      sub={`${REF} · Criteria are made up for illustration.`}
-      active={unusual ? (engineer ? 5 : 4) : 5}
-      exceptionAt={unusual && !engineer ? 4 : undefined}
-      showException={unusual}
+      role="System"
+      title="Check the results"
+      sub="The system compares each result with the rules. No one has to work it out by hand."
+      active={problem ? 4 : 5}
+      problemAt={problem ? 4 : undefined}
     >
-      {results}
+      <table className="grid">
+        <thead>
+          <tr>
+            <th>Reading</th>
+            <th>Rule</th>
+            <th>Result</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Reading A</td>
+            <td>80 or more</td>
+            <td>{v[0].value}</td>
+            <td>
+              <span className="pill pass">Pass</span>
+            </td>
+          </tr>
+          <tr className={problem ? 'flagrow' : ''}>
+            <td>Reading B</td>
+            <td>5 or less</td>
+            <td>{v[1].value}</td>
+            <td>{problem ? <span className="pill fail">Problem</span> : <span className="pill pass">Pass</span>}</td>
+          </tr>
+        </tbody>
+      </table>
 
-      {!unusual && (
-        <>
-          <Msg tone="ok">All checks passed. No one had to re-key or recalculate anything.</Msg>
-          <Actions>
-            <button onClick={send}>Send to review →</button>
-          </Actions>
-        </>
-      )}
-
-      {unusual && !engineer && (
+      {problem ? (
         <>
           <Msg tone="warn">
-            <b>Anomaly flagged.</b> An engineer has been alerted and given the full record.
+            <b>Reading B is over the limit.</b> An engineer has been alerted automatically.
           </Msg>
           <Actions>
-            <button onClick={() => setEngineer(true)}>Open as the engineer</button>
+            <button onClick={() => setEngineer(true)}>See the engineer’s screen</button>
           </Actions>
         </>
-      )}
-
-      {unusual && engineer && (
+      ) : (
         <>
-          <h3>Full context, provided automatically</h3>
-          <Rows
-            rows={[
-              ['Request', `${REF} · Sample Unit A · Sample Test Type 1`],
-              ['Schedule', `${run.team} · Sample Resource 07 · ${run.slot}`],
-              ['Attempts', run.retest ? '2 (attempt 1 kept: incomplete data)' : '1'],
-              ['History', 'Previous Sample Test Type 1 results: all passed (sample)'],
-            ]}
-          />
-          <label className="field">
-            Recorded cause
-            <input value={cause} onChange={(e) => setCause(e.target.value)} />
-          </label>
-          <p className="note">If needed, the engineer can trigger a retest here. This demo goes straight to review.</p>
+          <Msg tone="ok">Everything passed.</Msg>
           <Actions>
-            <button onClick={send}>Record cause and send to review →</button>
+            <button onClick={send}>Next: approval →</button>
           </Actions>
         </>
       )}
