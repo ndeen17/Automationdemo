@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integrity Testing - Concept Mock-up</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:#f3f5f8;color:#17233a}
+.banner{background:#ffe8a3;text-align:center;padding:6px;font-size:13px;font-weight:600}
+header{background:#14264a;color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header b{font-size:19px}nav{display:flex;gap:6px;padding:12px 24px;background:#fff;border-bottom:1px solid #dde3ec;flex-wrap:wrap}
+nav span{flex:1;min-width:110px;text-align:center;padding:7px;border-radius:6px;background:#eef1f6;font-size:14px;color:#67728a}
+nav span.on{background:#1f5fd1;color:#fff;font-weight:600}nav span.done{background:#dcf1e4;color:#17683a}
+main{max-width:900px;margin:22px auto;padding:0 16px}.card{background:#fff;border:1px solid #dde3ec;border-radius:10px;padding:24px}
+h2{margin:0 0 4px}.sub{color:#67728a;margin:0 0 18px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:9px;border:1px solid #c5cedc;border-radius:6px;font:inherit}.bad{border:2px solid #c0392b}
+button{background:#1f5fd1;color:#fff;border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin:18px 8px 0 0}
+button.alt{background:#e7ebf2;color:#17233a}button:disabled{opacity:.4;cursor:default}
+.msg{padding:11px 14px;border-radius:6px;margin-top:14px}.ok{background:#dcf1e4}.err{background:#fbe1de}.warn{background:#fff1cc}.info{background:#e5eeff}
+table{width:100%;border-collapse:collapse;margin-top:8px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e3e8f0;font-size:14px}
+.check{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #e3e8f0;font-weight:400;margin:0}.check input{width:auto}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.tile{flex:1;min-width:140px;background:#eef1f6;border-radius:8px;padding:12px}.tile b{display:block;font-size:26px}
+</style></head><body>
+<div class="banner">CONCEPT MOCK-UP &middot; All data is fictitious &middot; Not a working system</div>
+<header><b>Integrity Testing Workflow</b><span id="who"></span></header>
+<nav id="nav"></nav><main><div class="card" id="app"></div></main>
+<script>
+const S=["Request","Scheduling","Execution","Analysis","Review","Reporting"];
+let step=0,unusual=false,ref="IT-DEMO-001",approvals=0;
+const $=i=>document.getElementById(i);
+function show(who,html){$("who").textContent="Viewing as: "+who;
+$("nav").innerHTML=S.map((n,i)=>`<span class="${i<step?'done':i==step?'on':''}">${i<step?'&#10003; ':i+1+'. '}${n}</span>`).join("");
+$("app").innerHTML=html;scrollTo(0,0)}
+const btn=(t,f,c="",id="")=>`<button class="${c}" id="${id}" onclick="${f}">${t}</button>`;
+const msg=(c,t)=>`<div class="msg ${c}">${t}</div>`;
+function go(n){step=n;[request,schedule,execute,analyse,review,report][n]()}
+
+function request(){show("Requester",`<h2>New test request</h2><p class="sub">The form checks the request before accepting it.</p>
+<label>Requesting unit</label><input value="Sample Unit A">
+<label>Test type</label><select><option>Sample Test Type 1</option></select>
+<label>Priority</label><select><option>Normal</option><option>High</option></select>
+<label>Reason for request (required)</label><input id="why" placeholder="Left blank on purpose. Click Submit to see the check.">
+<div id="out"></div>${btn("Submit request","submitReq()")}${btn("Fill sample reason","$('why').value='Scheduled periodic check (sample)'","alt")}`)}
+function submitReq(){const w=$("why");if(!w.value.trim()){w.className="bad";$("out").innerHTML=msg("err","Request not accepted: please give a reason.");return}
+w.className="";$("app").innerHTML=`<h2>Request accepted</h2><p class="sub">Record created automatically.</p>${msg("ok",`Required fields complete. Eligible. No duplicate found. Reference <b>${ref}</b>.`)}${msg("info","Requester notified and request passed to scheduling.")}${btn("Continue to scheduling","go(1)")}`}
+
+function schedule(){show("Test team",`<h2>Suggested schedule</h2><p class="sub">${ref}: matched on test type, priority and availability.</p>
+<table><tr><th>Team</th><td>Test Team B</td></tr><tr><th>Equipment / resource</th><td>Sample Resource 07</td></tr><tr><th>Slot</th><td>Day 2, 10:00 to 12:00</td></tr></table>
+<div id="out"></div>${btn("Accept booking","accept()")}`)}
+function accept(){$("app").innerHTML=`<h2>Booking confirmed</h2>${msg("ok","Resources booked and calendar invites sent (simulated).")}${btn("Start test","go(2)")}`}
+
+function execute(){show("Test team",`<h2>Guided checklist</h2><p class="sub">${ref}: tick each step. Results then appear as if captured automatically.</p>
+${["Confirm authorisation and setup","Carry out the test to procedure","Confirm records are complete"].map(t=>`<label class="check"><input type="checkbox" onchange="ticks()">${t}</label>`).join("")}
+<p><b>Choose the demo scenario:</b></p><label class="check"><input type="radio" name="sc" checked onchange="unusual=false">Routine result</label><label class="check"><input type="radio" name="sc" onchange="unusual=true">Unusual result (needs people)</label>
+${btn("Capture results","go(3)","","cap")}`);unusual=false;$("cap").disabled=true}
+function ticks(){$("cap").disabled=[...document.querySelectorAll("[type=checkbox]")].some(c=>!c.checked)}
+
+function analyse(){show("System",`<h2>Automatic analysis</h2><p class="sub">${ref}: sample criteria, for illustration only.</p>
+<table><tr><th>Check</th><th>Criterion</th><th>Result</th><th>Outcome</th></tr>
+<tr><td>Sample measure A</td><td>80 or more</td><td>92</td><td>Pass</td></tr>
+<tr><td>Sample measure B</td><td>5 or less</td><td>${unusual?9:3}</td><td>${unusual?"<b>FLAGGED</b>":"Pass"}</td></tr></table>
+${unusual?msg("warn","Anomaly found. An engineer / investigator is alerted with the full record."):msg("ok","All checks passed.")}
+${unusual?`<label>Investigator's recorded cause (sample)</label><input value="Reading outside limit; retest not required for this demo">`:""}
+${btn(unusual?"Record cause and send to review":"Send to review","approvals=0;go(4)")}`)}
+
+function review(){if(!unusual){show("System",`<h2>Risk-based review</h2>${msg("ok","Risk: Low. Routine and within the sample policy.")}${msg("info","Auto-approved. Decision recorded and requester notified.")}<p class="sub">The real approval policy must be agreed with compliance.</p>${btn("Generate report","go(5)")}`);return}
+show("Reviewers",`<h2>Exception review</h2><p class="sub">Not routine, so no auto-approval. Two reviewers decide in parallel. Due within 48 hours (sample).</p>
+<table><tr><th>Reviewer</th><th>Decision</th></tr><tr><td>Reviewer 1</td><td id="r1">${btn("Confirm finding","approve(1)")}</td></tr><tr><td>Reviewer 2</td><td id="r2">${btn("Confirm finding","approve(2)")}</td></tr></table>
+<div id="out">${msg("warn","Waiting for both decisions. Reminders and escalation apply if the deadline is missed.")}</div>${btn("Generate report","go(5)","","gen")}`);$("gen").disabled=true}
+function approve(n){$("r"+n).textContent="Confirmed (recorded)";if(++approvals==2){$("gen").disabled=false;$("out").innerHTML=msg("ok","Both decisions recorded. Requester notified.")}}
+
+function report(){show("Requester",`<h2>Final report</h2><p class="sub">Generated from a template.</p>
+<table><tr><th>Reference</th><td>${ref}</td></tr><tr><th>Outcome</th><td>${unusual?"Finding confirmed after human review":"Passed"}</td></tr><tr><th>Approved by</th><td>${unusual?"Reviewer 1 and Reviewer 2":"System, under sample routine policy"}</td></tr></table>
+<h3>Audit trail</h3><table>${["Request validated","Booking confirmed","Results captured",unusual?"Anomaly flagged and cause recorded":"All checks passed",unusual?"Two reviewer decisions recorded":"Auto-approved","Report issued"].map((e,i)=>`<tr><td>Step ${i+1}</td><td>${e}</td></tr>`).join("")}</table>
+${btn("No query: close request","dashboard()")}`)}
+
+function dashboard(){step=6;show("Operations manager",`<h2>Live dashboard</h2><p class="sub">${ref} is now closed. Counts are made up and are not performance claims.</p>
+<div class="tiles"><div class="tile">Open requests<b>12</b></div><div class="tile">Awaiting review<b>3</b></div><div class="tile">Overdue<b>1</b></div><div class="tile">Closed<b>28</b></div></div>
+<table><tr><th>Reference</th><th>Stage</th><th>Status</th></tr><tr><td>${ref}</td><td>Reporting</td><td>Closed</td></tr><tr><td>IT-DEMO-002</td><td>Scheduling</td><td>On track</td></tr><tr><td>IT-DEMO-003</td><td>Review</td><td>Overdue, escalated</td></tr></table>
+${btn("Restart demo","go(0)")}`)}
+go(0);
+</script></body></html>
