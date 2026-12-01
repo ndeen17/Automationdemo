@@ -58,7 +58,7 @@ export default function Execution() {
   }
 
   const allTicked = ticked.every(Boolean);
-  const active = phase === 'checklist' ? (allTicked ? 3 : 2) : 5;
+  const active = phase === 'checklist' ? (allTicked ? 3 : 2) : phase === 'missing' ? 4 : 5;
   const values = readings(scenario.unusual);
   const t = `Day ${run.slotDay}, 11:3`;
 

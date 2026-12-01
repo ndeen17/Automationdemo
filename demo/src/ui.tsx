@@ -7,19 +7,37 @@ export function Msg({ tone, children }: { tone: 'ok' | 'err' | 'warn' | 'info'; 
 }
 
 /** Shows the deck's five steps for a stage, with progress. */
-export function StepRail({ idx, active, exceptionAt }: { idx: number; active: number; exceptionAt?: number }) {
+export function StepRail({
+  idx,
+  active,
+  exceptionAt,
+  skipped = [],
+}: {
+  idx: number;
+  active: number;
+  exceptionAt?: number;
+  skipped?: number[];
+}) {
   return (
     <ol className="rail" aria-label="Steps in this stage, from the proposal">
       {STAGES[idx].steps.map((s, i) => {
         const n = i + 1;
-        const state =
-          exceptionAt === n ? 'exc' : n < active || (exceptionAt && n < exceptionAt) ? 'done' : n === active ? 'now' : 'todo';
+        const state = skipped.includes(n)
+          ? 'skip'
+          : exceptionAt === n
+            ? 'exc'
+            : n < active || (exceptionAt && n < exceptionAt)
+              ? 'done'
+              : n === active
+                ? 'now'
+                : 'todo';
         return (
           <li key={n} className={`step ${state}`}>
             <span className={`kind k-${s.kind.toLowerCase()}`}>
               {state === 'done' ? '✓' : n} · {s.kind}
             </span>
             <span className="step-text">{s.text}</span>
+            {state === 'skip' && <span className="skip-note">Not used on this path</span>}
           </li>
         );
       })}
@@ -34,11 +52,12 @@ interface ShellProps {
   sub?: ReactNode;
   active: number;
   exceptionAt?: number;
+  skipped?: number[];
   showException?: boolean;
   children: ReactNode;
 }
 
-export function StageShell({ idx, role, title, sub, active, exceptionAt, showException, children }: ShellProps) {
+export function StageShell({ idx, role, title, sub, active, exceptionAt, skipped, showException, children }: ShellProps) {
   const { setRole } = useDemo();
   useEffect(() => setRole(role), [role, setRole]);
   const st = STAGES[idx];
@@ -49,7 +68,7 @@ export function StageShell({ idx, role, title, sub, active, exceptionAt, showExc
       </div>
       <h2>{title}</h2>
       {sub && <p className="sub">{sub}</p>}
-      <StepRail idx={idx} active={active} exceptionAt={exceptionAt} />
+      <StepRail idx={idx} active={active} exceptionAt={exceptionAt} skipped={skipped} />
       <p className="tio">
         <span>
           <b>Trigger:</b> {st.trigger}

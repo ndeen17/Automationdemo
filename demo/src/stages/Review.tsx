@@ -50,7 +50,7 @@ export default function Review() {
   }
   function passDeadline() {
     setR2('reminded');
-    addLog('System', 'Reviewer 2 missed the 48-hour deadline: reminder sent', 48 * 60 - 200, true);
+    addLog('System', 'Reviewer 2 missed the 48-hour deadline: reminder sent', 48 * 60 - 180 + 5, true);
   }
   function escalate() {
     setR2('escalated');
@@ -116,6 +116,7 @@ export default function Review() {
       sub={`${REF} · Not routine, so no auto-approval. Two reviewers decide in parallel (sample setup).`}
       active={bothDone ? 5 : 2}
       exceptionAt={bothDone ? undefined : 2}
+      skipped={bothDone ? [3] : []}
       showException
     >
       <Rows

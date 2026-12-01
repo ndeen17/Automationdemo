@@ -177,9 +177,10 @@ export default function App() {
 }
 
 function AuditPanel({ log }: { log: LogEntry[] }) {
-  const end = useRef<HTMLLIElement>(null);
+  // Keep the newest entry visible by scrolling the list itself, never the page.
+  const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'nearest' });
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
   }, [log.length]);
   return (
     <aside className="audit" aria-label="Audit trail">
@@ -190,9 +191,9 @@ function AuditPanel({ log }: { log: LogEntry[] }) {
       {log.length === 0 ? (
         <p className="note">Entries appear here as the request moves through the process.</p>
       ) : (
-        <ol>
+        <ol ref={list}>
           {log.map((e, i) => (
-            <li key={i} className={e.exception ? 'exc' : ''} ref={i === log.length - 1 ? end : undefined}>
+            <li key={i} className={e.exception ? 'exc' : ''}>
               <span className="when">
                 {e.time} · {e.stage}
               </span>
