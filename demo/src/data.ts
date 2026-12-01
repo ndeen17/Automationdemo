@@ -1,5 +1,5 @@
 // Process content taken from the proposal deck (slides 7 to 12, 16 and 18).
-// Everything else in the demo (names, values, counts, criteria) is fictitious.
+// Everything else in the demo (names, values, counts, criteria) is made up for the demo.
 
 export type Kind = 'Person' | 'System' | 'Decision';
 

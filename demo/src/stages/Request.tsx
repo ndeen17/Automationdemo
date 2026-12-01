@@ -104,7 +104,7 @@ export default function Request() {
           />
         </label>
         <div className="attach">
-          Attachment: <Tag>sample-supporting-note.pdf (fictitious)</Tag>
+          Attachment: <Tag>sample-supporting-note.pdf</Tag>
         </div>
       </div>
 
@@ -121,7 +121,7 @@ export default function Request() {
           </Msg>
           <Rows
             rows={[
-              ['Existing request', 'IT-DEMO-000 (fictitious)'],
+              ['Existing request', 'IT-DEMO-000'],
               ['Match', 'Same requesting unit and test type'],
               ['Status', 'Open, at scheduling'],
             ]}

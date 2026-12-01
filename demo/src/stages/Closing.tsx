@@ -78,7 +78,7 @@ export function Measures({ onRestart }: { onRestart: () => void }) {
   useEffect(() => setRole('Presenter'), [setRole]);
   return (
     <section className="card">
-      <div className="eyebrow">From the proposal</div>
+      <div className="eyebrow">Next step</div>
       <h2>Success measures</h2>
       <p className="sub">Baselines are captured in discovery; targets are agreed with stakeholders.</p>
       <table className="grid">

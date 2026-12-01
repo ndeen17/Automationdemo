@@ -120,9 +120,6 @@ export default function App() {
 
   return (
     <DemoContext.Provider value={demo}>
-      <div className="banner" role="note">
-        Concept mock-up · All data is fictitious · Not a working system
-      </div>
       <header className="top">
         <div className="brand">
           <b>Integrity Testing Workflow</b>
@@ -204,7 +201,7 @@ function AuditPanel({ log }: { log: LogEntry[] }) {
           ))}
         </ol>
       )}
-      <p className="note small">Times are fictitious. Amber entries are exception paths.</p>
+      <p className="note small">Amber entries are exception paths.</p>
     </aside>
   );
 }

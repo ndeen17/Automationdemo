@@ -25,8 +25,8 @@ export default function Start({ initial, exceptions, onStart }: Props) {
     <section className="card start">
       <h1>Integrity testing: what end-to-end automation could look like</h1>
       <p className="lead">
-        Follow one fictitious request, <b>IT-DEMO-001</b>, through the six stages in the proposal. Each screen shows the
-        proposal’s steps for that stage, and the audit trail builds up alongside as you go.
+        Follow one sample request, <b>IT-DEMO-001</b>, through all six stages, from request to closure. Each screen shows the
+        steps for that stage, and the audit trail builds up alongside as you go.
       </p>
 
       <ol className="overview">
@@ -84,7 +84,7 @@ export default function Start({ initial, exceptions, onStart }: Props) {
       </Actions>
 
       <p className="legend">
-        Step labels follow the proposal: <span className="kind k-person">Person</span>{' '}
+        Step labels: <span className="kind k-person">Person</span>{' '}
         <span className="kind k-system">System</span> <span className="kind k-decision">Decision</span>
       </p>
     </section>

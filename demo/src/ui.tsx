@@ -19,7 +19,7 @@ export function StepRail({
   skipped?: number[];
 }) {
   return (
-    <ol className="rail" aria-label="Steps in this stage, from the proposal">
+    <ol className="rail" aria-label="Steps in this stage">
       {STAGES[idx].steps.map((s, i) => {
         const n = i + 1;
         const state = skipped.includes(n)
@@ -79,7 +79,7 @@ export function StageShell({ idx, role, title, sub, active, exceptionAt, skipped
       </p>
       {showException && (
         <div className="exc-box">
-          <b>Exception path (from the proposal):</b> {st.exception}
+          <b>Exception path:</b> {st.exception}
         </div>
       )}
       <div className="body">{children}</div>

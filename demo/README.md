@@ -1,7 +1,7 @@
 # Integrity Testing – concept demo
 
-A clickable mock-up of the six-stage process in *Integrity Testing Automation NDLEA.pptx*.
-All data is fictitious. It is not a working system.
+A clickable mock-up of the six-stage process for integrity testing.
+All data is sample data.
 
 ## Run the demo (no internet needed)
 

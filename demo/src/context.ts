@@ -14,7 +14,7 @@ export interface LogEntry {
   exception: boolean;
 }
 
-/** Facts about the fictitious request that later stages need. */
+/** Facts about the demo request that later stages need. */
 export interface RunData {
   team: string;
   slotDay: number;
@@ -42,7 +42,7 @@ export const initialRun = (): RunData => ({
 export interface Demo {
   scenario: Scenario;
   has: (id: ExceptionId) => boolean;
-  /** Adds an audit entry, moving the fictitious clock forward by `minutes`. */
+  /** Adds an audit entry, moving the simulated clock forward by `minutes`. */
   addLog: (actor: string, text: string, minutes?: number, exception?: boolean) => void;
   setClock: (day: number, hour: number, minute?: number) => void;
   run: RunData;
