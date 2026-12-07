@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { fmt, ruleText, type TestType } from '../model';
 import { useStore } from '../store';
 import { Actions, Card, Msg } from '../ui';
+import { History, Save, SlidersHorizontal } from '../icons';
 import { saveRules } from '../workflow';
 
 const num = (s: string) => (s.trim() === '' || isNaN(Number(s)) ? undefined : Number(s));
@@ -45,7 +46,7 @@ export default function Rules() {
 
   return (
     <>
-      <Card title="The rules" sub="The system follows these for every request. Changes apply from the next step onwards and are recorded.">
+      <Card icon={SlidersHorizontal} title="The rules" sub="The system follows these for every request. Changes apply from the next step onwards and are recorded.">
         <h3>Pass rules for each test</h3>
         {types.map((tt, ti) => (
           <div key={tt.name} className="rulebox">
@@ -108,7 +109,9 @@ export default function Rules() {
         </div>
         {msg && <Msg tone={msg.tone}>{msg.text}</Msg>}
         <Actions>
-          <button onClick={save}>Save the rules</button>
+          <button onClick={save}>
+            <Save /> Save the rules
+          </button>
         </Actions>
       </Card>
       <ChangeLog />
@@ -120,7 +123,7 @@ export function ChangeLog() {
   const { settings } = useStore();
   const log = [...settings.changeLog].reverse();
   return (
-    <Card title="Rule and resource changes" sub="Every change to the rules, teams, equipment or time slots.">
+    <Card icon={History} title="Rule and resource changes" sub="Every change to the rules, teams, equipment or time slots.">
       {log.length ? (
         <ol className="record">
           {log.slice(0, 50).map((e, i) => (

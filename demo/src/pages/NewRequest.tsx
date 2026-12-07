@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DAY, isOpen, ymd } from '../model';
 import { useStore } from '../store';
 import { Actions, Card, Msg } from '../ui';
+import { FilePlus2, Send, X } from '../icons';
 import { submitRequest } from '../workflow';
 
 export default function NewRequest() {
@@ -30,7 +31,7 @@ export default function NewRequest() {
   }
 
   return (
-    <Card title="Ask for a test" sub="Fill in the form. The system checks it, gives it a reference number and books it.">
+    <Card icon={FilePlus2} title="Ask for a test" sub="Fill in the form. The system checks it, gives it a reference number and books it.">
       <div className="form">
         <label>
           Unit
@@ -70,10 +71,10 @@ export default function NewRequest() {
       <p className="note">Tip: choose a “needed by” date in the next day or two to see what happens when no time is free.</p>
       <Actions>
         <button disabled={busy} onClick={send}>
-          Send request
+          <Send /> Send request
         </button>
         <button className="alt" onClick={() => history.back()}>
-          Cancel
+          <X /> Cancel
         </button>
       </Actions>
     </Card>

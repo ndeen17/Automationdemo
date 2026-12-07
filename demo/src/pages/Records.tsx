@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { Actions, Card, RequestTable } from '../ui';
+import { Download, FileSearch, Search } from '../icons';
 import { ChangeLog } from './Rules';
 
 function csvCell(v: string) {
@@ -29,14 +30,15 @@ export default function Records() {
 
   return (
     <>
-      <Card title="All records" sub="Every request, open or closed. Open one to see its full activity record. You can view but not change anything.">
+      <Card icon={FileSearch} title="All records" sub="Every request, open or closed. Open one to see its full activity record. You can view but not change anything.">
         <div className="searchbar">
+          <Search className="search-icon" />
           <input placeholder="Search by reference, unit, test or outcome" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <RequestTable list={list} empty={requests.length ? 'No matches.' : 'No requests yet.'} />
         <Actions>
           <button className="alt" disabled={!list.length} onClick={download}>
-            Download these records (spreadsheet)
+            <Download /> Download these records (spreadsheet)
           </button>
         </Actions>
       </Card>

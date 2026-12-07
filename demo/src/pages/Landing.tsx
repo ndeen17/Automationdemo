@@ -1,4 +1,6 @@
+import logo from '../assets/ndlea-logo.png';
 import { useStore } from '../store';
+import { ArrowRight, BENEFIT_ICONS, Check, CheckCircle2, ChevronDown, ClipboardList, FileStack, Hand, Route, STAGE_ICONS, Users } from '../icons';
 
 const go = (to: string) => (location.hash = to);
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -19,11 +21,11 @@ const STEPS = [
   { t: 'Report', d: 'A report is created and shared, then the request is filed and closed.' },
 ];
 
-const FACTS: [string, string, string][] = [
-  ['6', 'steps from request to report', 'g'],
-  ['11', 'roles, each with their own view', 'r'],
-  ['1', 'shared record for every request', 'n'],
-  ['0', 'forms passed on by hand', 'w'],
+const FACTS = [
+  { n: '6', t: 'steps from request to report', tone: 'g', Icon: Route },
+  { n: '11', t: 'roles, each with their own view', tone: 'r', Icon: Users },
+  { n: '1', t: 'shared record for every request', tone: 'n', Icon: FileStack },
+  { n: '0', t: 'forms passed on by hand', tone: 'w', Icon: Hand },
 ];
 
 const FAQS = [
@@ -56,7 +58,7 @@ function Preview() {
       <ol className="l-pv-steps">
         {STEPS.map((s, i) => (
           <li key={s.t} className={i < 4 ? 'done' : i === 4 ? 'now' : ''}>
-            <span>{i < 4 ? '✓' : i + 1}</span>
+            <span>{i < 4 ? <Check /> : i + 1}</span>
             {s.t}
           </li>
         ))}
@@ -94,6 +96,18 @@ function Preview() {
   );
 }
 
+export function Brand({ small }: { small?: boolean }) {
+  return (
+    <span className={`l-brand-inner ${small ? 'small' : ''}`}>
+      <img src={logo} alt="NDLEA logo" />
+      <span>
+        <b>NDLEA</b>
+        <small>Integrity Testing</small>
+      </span>
+    </span>
+  );
+}
+
 export default function Landing() {
   const { me } = useStore();
   const enter = () => go(me ? '/' : '/signin');
@@ -101,19 +115,11 @@ export default function Landing() {
 
   return (
     <div className="landing">
+      <div className="flag-stripe" aria-hidden="true" />
       <section className="l-dark l-hero-wrap">
         <header className="l-nav">
-          <a className="l-brand" href="#/home">
-            <span className="l-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18">
-                <path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z" fill="currentColor" />
-                <path d="M8.5 12.2l2.3 2.3 4.7-4.9" stroke="#0b0f0d" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span>
-              Integrity Testing
-              <small>Workflow prototype</small>
-            </span>
+          <a className="l-brand" href="#/home" aria-label="NDLEA Integrity Testing, home">
+            <Brand />
           </a>
           <nav className="l-links">
             <button onClick={() => scrollTo('why')}>Why</button>
@@ -134,7 +140,7 @@ export default function Landing() {
         <div className="l-hero">
           <div className="l-hero-copy">
             <button className="l-chip" onClick={() => scrollTo('how')}>
-              <span className="l-chip-new">New</span> One system, request to report <span aria-hidden="true">→</span>
+              <span className="l-chip-new">New</span> One system, request to report <ArrowRight />
             </button>
             <h1>
               Integrity testing, <em>automated</em> from end to end
@@ -146,7 +152,7 @@ export default function Landing() {
             </p>
             <div className="l-hero-cta">
               <button className="l-btn l-btn-green" onClick={enter}>
-                {enterLabel}
+                {enterLabel} <ArrowRight />
               </button>
               <button className="l-btn l-btn-light" onClick={() => scrollTo('how')}>
                 See how it works
@@ -158,10 +164,11 @@ export default function Landing() {
       </section>
 
       <div className="l-strip">
-        <span>Every step recorded</span>
-        <span>Routine work done automatically</span>
-        <span>People decide anything unusual</span>
-        <span>Clear deadlines and reminders</span>
+        {['Every step recorded', 'Routine work done automatically', 'People decide anything unusual', 'Clear deadlines and reminders'].map((t) => (
+          <span key={t}>
+            <CheckCircle2 /> {t}
+          </span>
+        ))}
       </div>
 
       <section className="l-light" id="why">
@@ -174,19 +181,24 @@ export default function Landing() {
           </h2>
         </div>
         <div className="l-inner l-grid2">
-          {BENEFITS.map((b, i) => (
-            <div className="l-card" key={b.t}>
-              <Ring n={i + 1} />
-              <div>
-                <h3>{b.t}</h3>
-                <p>{b.d}</p>
+          {BENEFITS.map((b, i) => {
+            const Icon = BENEFIT_ICONS[i];
+            return (
+              <div className="l-card" key={b.t}>
+                <Ring n={i + 1} />
+                <div>
+                  <h3>
+                    <Icon className="l-card-icon" /> {b.t}
+                  </h3>
+                  <p>{b.d}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <div className="l-inner l-center">
           <button className="l-btn l-btn-green" onClick={enter}>
-            {enterLabel} →
+            {enterLabel} <ArrowRight />
           </button>
         </div>
         <div className="l-glow-bottom" aria-hidden="true" />
@@ -202,17 +214,25 @@ export default function Landing() {
           </h2>
         </div>
         <div className="l-inner l-grid3">
-          {STEPS.map((s, i) => (
-            <div className="l-step" key={s.t}>
-              <Ring n={i + 1} />
-              <h3>{s.t}</h3>
-              <p>{s.d}</p>
-            </div>
-          ))}
+          {STEPS.map((s, i) => {
+            const Icon = STAGE_ICONS[i];
+            return (
+              <div className="l-step" key={s.t}>
+                <div className="l-step-top">
+                  <Ring n={i + 1} />
+                  <span className="l-step-icon">
+                    <Icon />
+                  </span>
+                </div>
+                <h3>{s.t}</h3>
+                <p>{s.d}</p>
+              </div>
+            );
+          })}
         </div>
         <div className="l-inner l-center">
           <button className="l-btn l-btn-green" onClick={enter}>
-            Walk through a request →
+            Walk through a request <ArrowRight />
           </button>
         </div>
       </section>
@@ -226,13 +246,14 @@ export default function Landing() {
               Requesters, schedulers, test teams, engineers, approvers and managers each get their own list of tasks.
               Operations, compliance, the process owner and administrators see the whole picture.
             </p>
-            <button className="l-arrow" onClick={() => go('/signin')} aria-label="Choose a role">
-              →
+            <button className="l-arrow" onClick={() => go('/signin')}>
+              <ClipboardList /> See every role <ArrowRight />
             </button>
           </div>
           <div className="l-facts">
-            {FACTS.map(([n, t, tone]) => (
+            {FACTS.map(({ n, t, tone, Icon }) => (
               <div key={t} className={`l-fact ${tone}`}>
+                <Icon className="l-fact-icon" />
                 <b>{n}</b>
                 <span>{t}</span>
               </div>
@@ -248,7 +269,10 @@ export default function Landing() {
           <div className="l-faqs">
             {FAQS.map(([q, a]) => (
               <details key={q} className="l-faq">
-                <summary>{q}</summary>
+                <summary>
+                  {q}
+                  <ChevronDown className="l-faq-icon" />
+                </summary>
                 <p>{a}</p>
               </details>
             ))}
@@ -258,17 +282,21 @@ export default function Landing() {
 
       <section className="l-dark l-final">
         <div className="l-inner l-center">
+          <img className="l-final-logo" src={logo} alt="" />
           <h2>
             See it work, <em>one step at a time</em>
           </h2>
           <p>Pick a role, send a request, and follow it all the way to the final report.</p>
           <button className="l-btn l-btn-green" onClick={enter}>
-            {enterLabel} →
+            {enterLabel} <ArrowRight />
           </button>
         </div>
         <footer className="l-inner l-foot">
-          <span>Integrity Testing · Workflow prototype</span>
-          <span>All names and numbers are examples. Not a live system.</span>
+          <span className="l-foot-brand">
+            <Brand small />
+          </span>
+          <span className="l-motto">Professionalism, Dedication and Integrity</span>
+          <span>Prototype · All names and numbers are examples</span>
         </footer>
       </section>
     </div>

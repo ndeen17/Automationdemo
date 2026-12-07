@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ROLES, type Me, type RoleId } from '../model';
 import { useStore } from '../store';
+import { ArrowLeft, ArrowRight, CheckCircle2, ROLE_ICONS } from '../icons';
 
 export default function SignIn() {
   const { settings, setMe } = useStore();
@@ -21,7 +22,7 @@ export default function SignIn() {
   return (
     <div className="narrow">
       <a className="back" href="#/home">
-        ← Back to the overview
+        <ArrowLeft /> Back to the overview
       </a>
       <section className="card">
         <span className="badge-dark">Step 1 of the prototype</span>
@@ -31,15 +32,22 @@ export default function SignIn() {
           next. To begin, a Requester sends a request.
         </p>
         <div className="roles">
-          {ROLES.map((r) => (
-            <label key={r.id} className={`role ${role === r.id ? 'sel' : ''}`}>
-              <input type="radio" name="role" checked={role === r.id} onChange={() => setRole(r.id)} />
-              <span>
-                <b>{r.name}</b>
-                {r.does}
-              </span>
-            </label>
-          ))}
+          {ROLES.map((r) => {
+            const Icon = ROLE_ICONS[r.id];
+            return (
+              <label key={r.id} className={`role ${role === r.id ? 'sel' : ''}`}>
+                <input className="sr-only" type="radio" name="role" checked={role === r.id} onChange={() => setRole(r.id)} />
+                <span className="role-icon">
+                  <Icon />
+                </span>
+                <span>
+                  <b>{r.name}</b>
+                  {r.does}
+                </span>
+                {role === r.id && <CheckCircle2 className="role-check" />}
+              </label>
+            );
+          })}
         </div>
 
         {role === 'requester' && (
@@ -77,7 +85,7 @@ export default function SignIn() {
 
         <div className="actions">
           <button className="big" onClick={enter}>
-            Continue →
+            Continue <ArrowRight />
           </button>
         </div>
         <p className="note small">This is a prototype. All names and numbers are examples. Please don’t enter real case details.</p>

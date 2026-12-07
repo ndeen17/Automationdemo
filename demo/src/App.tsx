@@ -5,7 +5,9 @@ import SignIn from './pages/SignIn';
 import Home from './pages/Home';
 import NewRequest from './pages/NewRequest';
 import RequestPage from './pages/RequestPage';
-import Landing from './pages/Landing';
+import Landing, { Brand } from './pages/Landing';
+import { ActorIcon } from './ui';
+import { ArrowLeftRight, Bell as BellIcon, ListTodo, Plus, ROLE_ICONS, ShieldCheck } from './icons';
 
 export default function App() {
   return (
@@ -21,6 +23,7 @@ function Shell() {
 
   if (route === '/home' || (!me && route === '/')) return <Landing />;
 
+  const RoleIcon = me ? ROLE_ICONS[me.role] : ShieldCheck;
   let page;
   if (!me || route === '/signin') page = <SignIn />;
   else if (route === '/new' && me.role === 'requester') page = <NewRequest />;
@@ -30,23 +33,17 @@ function Shell() {
   return (
     <>
       <header className="top">
-        <a className="brand" href="#/home">
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16">
-              <path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z" fill="currentColor" />
-              <path d="M8.5 12.2l2.3 2.3 4.7-4.9" stroke="#0b0f0d" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          Integrity Testing
+        <a className="brand" href="#/home" aria-label="NDLEA Integrity Testing, overview">
+          <Brand small />
         </a>
         {me && route !== '/signin' && (
           <nav className="top-nav">
             <a href="#/" className={route === '/' ? 'on' : ''}>
-              My tasks
+              <ListTodo /> My tasks
             </a>
             {me.role === 'requester' && (
               <a href="#/new" className={route === '/new' ? 'on' : ''}>
-                Ask for a test
+                <Plus /> Ask for a test
               </a>
             )}
           </nav>
@@ -55,7 +52,7 @@ function Shell() {
           <div className="top-right">
             <Bell me={me} />
             <span className="viewing">
-              Signed in as <b>{meLabel(me)}</b>
+              <RoleIcon /> <b>{meLabel(me)}</b>
             </span>
             <button
               className="ghost"
@@ -64,7 +61,7 @@ function Shell() {
                 location.hash = '/signin';
               }}
             >
-              Switch role
+              <ArrowLeftRight /> Switch role
             </button>
           </div>
         )}
@@ -95,8 +92,14 @@ function Bell({ me }: { me: Me }) {
 
   return (
     <div className="bell" ref={ref}>
-      <button className="ghost" aria-label={`Updates, ${tasks} tasks waiting`} onClick={() => setOpen((o) => !o)}>
-        🔔{tasks > 0 && <span className="badge">{tasks}</span>}
+      <button
+        className="ghost icon-only"
+        aria-label={`Updates, ${tasks} task${tasks === 1 ? '' : 's'} waiting`}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <BellIcon />
+        {tasks > 0 && <span className="badge">{tasks}</span>}
       </button>
       {open && (
         <div className="bell-menu">
@@ -112,11 +115,14 @@ function Bell({ me }: { me: Me }) {
                     onClick={() => setOpen(false)}
                     className={u.flag ? 'exc' : ''}
                   >
-                    <span className="when">
-                      {u.id} · {ago(u.at, now)}
-                    </span>
-                    <span>
-                      <b>{u.actor}:</b> {u.text}
+                    <ActorIcon actor={u.actor} flag={u.flag} />
+                    <span className="bell-text">
+                      <span className="when">
+                        {u.id} · {ago(u.at, now)}
+                      </span>
+                      <span>
+                        <b>{u.actor}:</b> {u.text}
+                      </span>
                     </span>
                   </a>
                 </li>

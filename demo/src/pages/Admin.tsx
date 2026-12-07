@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { fmt } from '../model';
 import { useStore } from '../store';
 import { Actions, Card, Msg } from '../ui';
+import { CalendarClock, Plus, RotateCcw, Settings, Trash2 } from '../icons';
 import { removeSlot, saveResources } from '../workflow';
 import { SlotForm } from './RequestPage';
 
@@ -31,7 +32,7 @@ function ListEditor({ field, title, noun }: { field: 'teams' | 'equipment' | 'un
             {n}
             {list.length > 1 && (
               <button className="link" onClick={() => remove(n)}>
-                Remove
+                <Trash2 /> Remove
               </button>
             )}
           </li>
@@ -40,7 +41,7 @@ function ListEditor({ field, title, noun }: { field: 'teams' | 'equipment' | 'un
       <div className="addrow">
         <input value={name} placeholder={`New ${noun}`} onChange={(e) => setName(e.target.value)} />
         <button className="alt" onClick={add}>
-          Add
+          <Plus /> Add
         </button>
       </div>
       {err && <Msg tone="err">{err}</Msg>}
@@ -60,7 +61,7 @@ export default function Admin() {
 
   return (
     <>
-      <Card title="Teams, equipment and units" sub="New teams can be given test types on the rules page (Process owner).">
+      <Card icon={Settings} title="Teams, equipment and units" sub="New teams can be given test types on the rules page (Process owner).">
         <div className="three-col">
           <ListEditor field="teams" title="Test teams" noun="team" />
           <ListEditor field="equipment" title="Equipment" noun="equipment" />
@@ -68,7 +69,7 @@ export default function Admin() {
         </div>
       </Card>
 
-      <Card title="Time slots" sub="The system books these automatically. Booked slots can’t be removed.">
+      <Card icon={CalendarClock} title="Time slots" sub="The system books these automatically. Booked slots can’t be removed.">
         <div className="table-wrap">
           <table className="grid">
             <thead>
@@ -96,7 +97,7 @@ export default function Admin() {
                           setErr(res.error);
                         }}
                       >
-                        Remove
+                        <Trash2 /> Remove
                       </button>
                     )}
                   </td>
@@ -109,13 +110,13 @@ export default function Admin() {
         <SlotForm teams={settings.teams} />
       </Card>
 
-      <Card title="Start over" sub="For trying the prototype again from a clean start.">
+      <Card icon={RotateCcw} title="Start over" sub="For trying the prototype again from a clean start.">
         <p>
           {requests.length} request{requests.length === 1 ? '' : 's'} saved in this browser.
         </p>
         <Actions>
           <button className="danger" onClick={clearAll}>
-            Delete all requests and reset the rules
+            <Trash2 /> Delete all requests and reset the rules
           </button>
         </Actions>
       </Card>

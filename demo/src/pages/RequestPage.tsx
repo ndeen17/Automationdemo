@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { HOUR, fmt, fmtDay, isMyTask, meLabel, waitingOn, ymd, type Me, type Req, type Settings } from '../model';
 import { useStore } from '../store';
-import { Actions, Card, Msg, Progress, Rows, StatusPill } from '../ui';
+import { ActorIcon, Actions, Card, Msg, Progress, Rows, StatusPill } from '../ui';
+import { ArrowLeft, BadgeCheck, CalendarCheck, CalendarPlus, Check, CheckCircle2, FastForward, FileText, Gauge, History, Hourglass, ListChecks, ListTodo, MessageSquare, Plus, Reply, RotateCcw, SearchX, Send, Undo2, X } from '../icons';
 import * as W from '../workflow';
 import type { Ctx } from '../workflow';
 
@@ -25,9 +26,9 @@ export default function RequestPage({ id }: { id: string }) {
   const r = requests.find((x) => x.id === id);
   if (!r)
     return (
-      <Card title="Request not found">
+      <Card title="Request not found" icon={SearchX}>
         <p>There’s no request called {id}. It may have been removed when the data was reset.</p>
-        <a href="#/">← Back</a>
+        <a className="back" href="#/"><ArrowLeft /> Back to my tasks</a>
       </Card>
     );
   const mine = me ? isMyTask(r, me) : false;
@@ -35,7 +36,7 @@ export default function RequestPage({ id }: { id: string }) {
   return (
     <>
       <a className="back" href="#/">
-        ← Back
+        <ArrowLeft /> Back to my tasks
       </a>
       <Card
         title={
@@ -48,7 +49,7 @@ export default function RequestPage({ id }: { id: string }) {
         <Progress r={r} />
         {r.status !== 'closed' && r.status !== 'withdrawn' && (
           <p className="waiting">
-            Waiting on: <b>{waitingOn(r)}</b>
+            <Hourglass /> Waiting on: <b>{waitingOn(r)}</b>
             {mine && <span className="pill info">That’s you</span>}
           </p>
         )}
@@ -82,6 +83,9 @@ function ActionPanel({ r, me, settings, now }: { r: Req; me: Me; settings: Setti
   if (!body) return null;
   return (
     <div className="task-box">
+      <div className="task-label">
+        <ListTodo /> Your task
+      </div>
       {body}
       {error && <Msg tone="err">{error}</Msg>}
     </div>
@@ -104,10 +108,10 @@ function RequesterActions({ r, run, busy }: P) {
         </label>
         <Actions>
           <button disabled={busy || reason.trim() === r.reason} onClick={() => run((c) => W.resend(c, reason))}>
-            Explain and send again
+            <Send /> Explain and send again
           </button>
           <button className="alt" disabled={busy} onClick={() => run((c) => W.withdraw(c, 'the requester withdrew it'))}>
-            Withdraw it
+            <X /> Withdraw it
           </button>
         </Actions>
       </>
@@ -120,7 +124,7 @@ function RequesterActions({ r, run, busy }: P) {
         <p>Read it below. If it’s all clear, close the request. If not, ask a question and the test team will answer.</p>
         <Actions>
           <button disabled={busy} onClick={() => run(W.closeRequest)}>
-            Looks good: close the request
+            <CheckCircle2 /> Looks good: close the request
           </button>
         </Actions>
         <label className="field">
@@ -129,7 +133,7 @@ function RequesterActions({ r, run, busy }: P) {
         </label>
         <Actions>
           <button className="alt" disabled={busy || !q.trim()} onClick={() => run((c) => W.askQuestion(c, q))}>
-            Send question
+            <MessageSquare /> Send question
           </button>
         </Actions>
       </>
@@ -148,10 +152,10 @@ function IntakeActions({ r, run, busy }: P) {
       {r.intakeEscalated ? (
         <Actions>
           <button disabled={busy} onClick={() => run(W.intakeAccept)}>
-            Accept it anyway
+            <Check /> Accept it anyway
           </button>
           <button className="alt" disabled={busy} onClick={() => run((c) => W.withdraw(c, `closed by the intake owner as a repeat of ${r.duplicateOf ?? 'another request'}`))}>
-            Close it as a repeat
+            <X /> Close it as a repeat
           </button>
         </Actions>
       ) : (
@@ -182,7 +186,7 @@ function SchedulerActions({ r, run, busy, settings, now }: P & { settings: Setti
                 <td>{s.equipment}</td>
                 <td>
                   <button disabled={busy} onClick={() => run((c) => W.bookSlot(c, s.id))}>
-                    Book
+                    <CalendarCheck /> Book
                   </button>
                 </td>
               </tr>
@@ -212,7 +216,9 @@ export function SlotForm({ teams }: { teams: string[] }) {
   }
   return (
     <details className="extras">
-      <summary>Add a new time slot</summary>
+      <summary>
+        <CalendarPlus /> Add a new time slot
+      </summary>
       <div className="form four">
         <label>
           Team
@@ -241,7 +247,7 @@ export function SlotForm({ teams }: { teams: string[] }) {
       </div>
       <Actions>
         <button className="alt" onClick={add}>
-          Add slot
+          <Plus /> Add slot
         </button>
       </Actions>
       {msg && <p className="note">{msg}</p>}
@@ -274,7 +280,7 @@ function TeamActions({ r, run, busy, settings }: P & { settings: Settings }) {
         </p>
         <Actions>
           <button disabled={busy} onClick={() => run(W.teamAccept)}>
-            Accept the booking
+            <Check /> Accept the booking
           </button>
         </Actions>
         <label className="field">
@@ -283,7 +289,7 @@ function TeamActions({ r, run, busy, settings }: P & { settings: Settings }) {
         </label>
         <Actions>
           <button className="alt" disabled={busy || !why.trim()} onClick={() => run((c) => W.teamDecline(c, why))}>
-            Turn it down
+            <X /> Turn it down
           </button>
         </Actions>
       </>
@@ -332,11 +338,11 @@ function TeamActions({ r, run, busy, settings }: P & { settings: Settings }) {
               )
             }
           >
-            Finish and send results
+            <Send /> Finish and send results
           </button>
           {!all && (
             <button className="alt" onClick={() => setTicked(CHECKS.map(() => true))}>
-              Tick all
+              <ListChecks /> Tick all
             </button>
           )}
         </Actions>
@@ -356,7 +362,7 @@ function TeamActions({ r, run, busy, settings }: P & { settings: Settings }) {
         </label>
         <Actions>
           <button disabled={busy || !answer.trim()} onClick={() => run((c) => W.answerQuestion(c, answer))}>
-            Answer and update the report
+            <Reply /> Answer and update the report
           </button>
         </Actions>
       </>
@@ -378,10 +384,10 @@ function EngineerActions({ r, run, busy }: P) {
       </label>
       <Actions>
         <button disabled={busy || !cause.trim()} onClick={() => run((c) => W.engineerDecide(c, cause, false))}>
-          Send for approval
+          <Send /> Send for approval
         </button>
         <button className="alt" disabled={busy || !cause.trim()} onClick={() => run((c) => W.engineerDecide(c, cause, true))}>
-          Repeat the test
+          <RotateCcw /> Repeat the test
         </button>
       </Actions>
     </>
@@ -399,10 +405,10 @@ function Decide({ r, run, busy, who, label }: P & { who: string; label: string }
       </label>
       <Actions>
         <button disabled={busy} onClick={() => run((c) => W.approve(c, who, 'confirmed', note))}>
-          Approve
+          <Check /> Approve
         </button>
         <button className="alt" disabled={busy || !note.trim()} onClick={() => run((c) => W.approve(c, who, 'sentBack', note))}>
-          Send back to the engineer
+          <Undo2 /> Send back to the engineer
         </button>
       </Actions>
       {r.passed === false && <p className="note">Approving confirms the problem found in the results.</p>}
@@ -435,7 +441,7 @@ function ManagerActions(p: P) {
 
 function Details({ r, now }: { r: Req; settings: Settings; now: number }) {
   return (
-    <Card title="Details">
+    <Card title="Details" icon={FileText}>
       <Rows
         rows={[
           ['Unit', r.unit],
@@ -452,7 +458,7 @@ function Details({ r, now }: { r: Req; settings: Settings; now: number }) {
 
       {r.checks && (
         <>
-          <h3>Results</h3>
+          <h3 className="h-icon"><Gauge /> Results</h3>
           <table className="grid">
             <thead>
               <tr>
@@ -480,7 +486,7 @@ function Details({ r, now }: { r: Req; settings: Settings; now: number }) {
 
       {r.approvals && (
         <>
-          <h3>Approvals</h3>
+          <h3 className="h-icon"><BadgeCheck /> Approvals</h3>
           <table className="grid">
             <tbody>
               {r.approvals.map((a) => (
@@ -488,7 +494,7 @@ function Details({ r, now }: { r: Req; settings: Settings; now: number }) {
                   <td>{a.who}</td>
                   <td>
                     {a.decision === 'confirmed' ? (
-                      <span className="ok-text">✓ Approved{a.decidedBy !== a.who ? ` by ${a.decidedBy}` : ''}</span>
+                      <span className="ok-text"><Check /> Approved{a.decidedBy !== a.who ? ` by ${a.decidedBy}` : ''}</span>
                     ) : a.escalated ? (
                       <span className="red">Late · with the manager</span>
                     ) : a.remindedAt ? (
@@ -527,18 +533,23 @@ function Details({ r, now }: { r: Req; settings: Settings; now: number }) {
 
 function Record({ r }: { r: Req }) {
   return (
-    <Card title="Activity record" sub="Every step is saved automatically, with who did it and when.">
+    <Card icon={History} title="Activity record" sub="Every step is saved automatically, with who did it and when.">
       <ol className="record">
         {r.history.map((e, i) => (
           <li key={i} className={e.flag ? 'exc' : ''}>
-            <span className="when">{fmt(e.at)}</span>
+            <ActorIcon actor={e.actor} flag={e.flag} />
+            <span className="rec-body">
+              <span className="when">{fmt(e.at)}</span>
             <span>
               <b>{e.actor}:</b> {e.text}
+            </span>
             </span>
           </li>
         ))}
       </ol>
-      <p className="note small">Highlighted steps needed attention.</p>
+      <p className="note small legend">
+        <ActorIcon actor="System" /> Automatic <ActorIcon actor="Person" /> Done by a person <ActorIcon actor="" flag /> Needed attention
+      </p>
     </Card>
   );
 }
@@ -551,10 +562,10 @@ function Shortcut({ r }: { r: Req }) {
   if (!pending && !returned) return null;
   return (
     <div className="shortcut">
-      <b>Prototype shortcut.</b> Deadlines here are real ({returned ? 'hours' : 'days'}). To show what happens when one is missed,
+      <FastForward className="inline-icon" /> <b>Prototype shortcut.</b> Deadlines here are real ({returned ? 'hours' : 'days'}). To show what happens when one is missed,
       skip ahead.{' '}
       <button className="link" disabled={busy} onClick={() => run(W.skipAhead)}>
-        Skip ahead to the deadline
+        <FastForward /> Skip ahead to the deadline
       </button>
       {error && <Msg tone="err">{error}</Msg>}
       <span className="small muted"> (as {me ? meLabel(me) : 'you'})</span>

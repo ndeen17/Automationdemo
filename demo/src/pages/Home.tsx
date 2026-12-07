@@ -1,6 +1,7 @@
 import { fmt, isMine, isMyTask, isOpen, type Req } from '../model';
 import { useStore } from '../store';
 import { Card, RequestTable } from '../ui';
+import { Activity, CalendarClock, CheckCircle2, ListTodo, Plus } from '../icons';
 import { SlotForm } from './RequestPage';
 import Overview from './Overview';
 import Rules from './Rules';
@@ -33,11 +34,14 @@ export default function Home() {
   return (
     <>
       <Card
+        icon={ListTodo}
         title="My tasks"
         sub={INTRO[me.role]}
         right={
           me.role === 'requester' ? (
-            <button onClick={() => (location.hash = '/new')}>+ Ask for a test</button>
+            <button onClick={() => (location.hash = '/new')}>
+              <Plus /> Ask for a test
+            </button>
           ) : undefined
         }
       >
@@ -47,12 +51,12 @@ export default function Home() {
       {me.role === 'scheduler' && <Bookings />}
 
       {openOthers.length > 0 && (
-        <Card title={me.role === 'requester' ? 'My requests in progress' : 'In progress'}>
+        <Card icon={Activity} title={me.role === 'requester' ? 'My requests in progress' : 'In progress'}>
           <RequestTable list={openOthers} empty="" />
         </Card>
       )}
       {done.length > 0 && (
-        <Card title="Finished">
+        <Card icon={CheckCircle2} title="Finished">
           <RequestTable list={done} empty="" showWaiting={false} />
         </Card>
       )}
@@ -69,7 +73,7 @@ function Bookings() {
   const { settings, requests, now } = useStore();
   const upcoming = settings.slots.filter((s) => s.start > now).sort((a, b) => a.start - b.start).slice(0, 12);
   return (
-    <Card title="Upcoming time slots" sub="Booked slots show the request. Free slots are used automatically.">
+    <Card icon={CalendarClock} title="Upcoming time slots" sub="Booked slots show the request. Free slots are used automatically.">
       <div className="table-wrap">
         <table className="grid">
           <thead>
