@@ -1,15 +1,6 @@
 import { useState } from 'react';
-import { ROLES, STAGES, type Me, type RoleId } from '../model';
+import { ROLES, type Me, type RoleId } from '../model';
 import { useStore } from '../store';
-
-const BLURBS = [
-  'Someone asks for a test using an online form.',
-  'The system finds the right people, equipment and time.',
-  'The team does the test. Results are saved straight from the equipment.',
-  'The system checks the results against the rules.',
-  'Normal results are approved automatically. Anything unusual goes to people.',
-  'A report is created and shared, and the request is closed.',
-];
 
 export default function SignIn() {
   const { settings, setMe } = useStore();
@@ -29,31 +20,12 @@ export default function SignIn() {
 
   return (
     <div className="narrow">
-      <section className="card start">
-        <h1>Integrity testing, made automatic</h1>
-        <p className="lead">
-          Today, each test is passed from person to person by hand. Work waits in inboxes, and it’s hard to know where
-          anything is.
-        </p>
-        <p className="lead">
-          This prototype moves each test from start to finish on one system. People are brought in only when they’re
-          needed, and every step is recorded.
-        </p>
-        <ol className="journey">
-          {STAGES.map((s, i) => (
-            <li key={s}>
-              <span className="num">{i + 1}</span>
-              <span>
-                <b>{s}</b>
-                {BLURBS[i]}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
+      <a className="back" href="#/home">
+        ← Back to the overview
+      </a>
       <section className="card">
-        <h2>Who are you?</h2>
+        <span className="badge-dark">Step 1 of the prototype</span>
+        <h1 className="page-title">Who are you?</h1>
         <p className="sub">
           Pick a role to see what that person sees. Switch roles at any time to follow a request from one person to the
           next. To begin, a Requester sends a request.

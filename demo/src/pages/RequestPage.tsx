@@ -538,7 +538,7 @@ function Record({ r }: { r: Req }) {
           </li>
         ))}
       </ol>
-      <p className="note small">Yellow means something needed attention.</p>
+      <p className="note small">Highlighted steps needed attention.</p>
     </Card>
   );
 }

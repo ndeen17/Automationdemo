@@ -5,6 +5,7 @@ import SignIn from './pages/SignIn';
 import Home from './pages/Home';
 import NewRequest from './pages/NewRequest';
 import RequestPage from './pages/RequestPage';
+import Landing from './pages/Landing';
 
 export default function App() {
   return (
@@ -18,6 +19,8 @@ function Shell() {
   const { me, setMe, error } = useStore();
   const [route] = useRoute();
 
+  if (route === '/home' || (!me && route === '/')) return <Landing />;
+
   let page;
   if (!me || route === '/signin') page = <SignIn />;
   else if (route === '/new' && me.role === 'requester') page = <NewRequest />;
@@ -27,9 +30,27 @@ function Shell() {
   return (
     <>
       <header className="top">
-        <a className="brand" href="#/">
+        <a className="brand" href="#/home">
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16">
+              <path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z" fill="currentColor" />
+              <path d="M8.5 12.2l2.3 2.3 4.7-4.9" stroke="#0b0f0d" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
           Integrity Testing
         </a>
+        {me && route !== '/signin' && (
+          <nav className="top-nav">
+            <a href="#/" className={route === '/' ? 'on' : ''}>
+              My tasks
+            </a>
+            {me.role === 'requester' && (
+              <a href="#/new" className={route === '/new' ? 'on' : ''}>
+                Ask for a test
+              </a>
+            )}
+          </nav>
+        )}
         {me && route !== '/signin' && (
           <div className="top-right">
             <Bell me={me} />
