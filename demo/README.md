@@ -1,18 +1,22 @@
-# Integrity Testing – concept demo
+# Integrity Testing – prototype
 
-A clickable mock-up of the six-stage process for integrity testing.
-All data is sample data.
+A working prototype of the six-stage integrity testing workflow, with every role:
+Requester, Intake owner, Scheduler, Test team, Engineer, Approver, Manager,
+Operations manager, Process owner, Compliance and Administrator.
 
-## Run the demo (no internet needed)
+It starts empty. A Requester sends a request, and you switch roles to move it from person to person until it is closed.
+All names and numbers are examples. Work is saved in the browser it is opened in.
 
-Double-click **`dist/index.html`**. It is one self-contained file, so it can be copied to a USB stick or another laptop.
+## Open it
 
-## Presenting
+Double-click **`dist/index.html`**. It is one self-contained file and needs no internet, so it can go on a USB stick.
 
-- **Start screen:** choose *Routine* or *Unusual* result, and tick any exception paths to include.
-- **Stage bar:** click any stage to jump straight to it (earlier stages are filled in automatically).
-- **Restart** (top right) returns to the start screen.
-- The **audit trail** on the right builds up as you go. Amber entries are exception paths.
+To start over, sign in as **Administrator** and choose **Delete all requests and reset the rules**.
+
+## Share it as a web link (optional)
+
+Go to <https://app.netlify.com/drop> and drag the `dist` folder onto the page. You get a link in a few seconds.
+Each person who opens it gets their own copy of the data.
 
 ## Change it
 
@@ -22,5 +26,6 @@ npm run dev      # live preview while editing
 npm run build    # regenerates dist/index.html
 ```
 
-Process text (stages, steps, exception paths, success measures) is in `src/data.ts`, copied from the deck.
-Each stage's screen is in `src/stages/`.
+- `src/workflow.ts`: the rules for every step (what happens automatically, what each person can do)
+- `src/model.ts`: roles, statuses, default rules, teams, equipment and time slots
+- `src/pages/`: the screens
