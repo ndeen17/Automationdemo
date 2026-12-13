@@ -344,3 +344,64 @@ export function ago(t: number, now: number): string {
   return `${Math.round(h / 24)} d ago`;
 }
 export { HOUR, DAY };
+
+/** What the signed-in person should do next with this request, in a few words. */
+export function nextStep(r: Req, me: Me): string {
+  switch (me.role) {
+    case 'requester':
+      return r.status === 'returned' ? 'Fix it or withdraw it' : r.status === 'report' ? 'Read the report' : statusText(r);
+    case 'intake':
+      return 'Accept it or close it';
+    case 'scheduler':
+      return 'Pick a time';
+    case 'team':
+      return r.status === 'booked'
+        ? 'Accept or turn down'
+        : r.status === 'toTest'
+          ? 'Do the test'
+          : r.status === 'retest'
+            ? 'Repeat the test'
+            : r.status === 'question'
+              ? 'Answer the question'
+              : statusText(r);
+    case 'engineer':
+      return 'Record the cause';
+    case 'approver':
+      return 'Approve or send back';
+    case 'manager':
+      return 'Decide for the late approver';
+    default:
+      return statusText(r);
+  }
+}
+
+/** Pretend staff IDs for the prototype sign-in page. Not real accounts. */
+export function staffId(me: Me): string {
+  const code: Record<RoleId, string> = {
+    requester: 'REQ',
+    intake: 'INT',
+    scheduler: 'SCH',
+    team: 'TST',
+    engineer: 'ENG',
+    approver: 'APR',
+    manager: 'MGR',
+    ops: 'OPS',
+    owner: 'POW',
+    compliance: 'CMP',
+    admin: 'ADM',
+  };
+  const suffix =
+    me.role === 'requester' && me.unit
+      ? me.unit.replace(/[^A-Za-z0-9]/g, '').slice(-1).toUpperCase() + '-0142'
+      : me.role === 'team' && me.team
+        ? me.team.replace(/[^A-Za-z0-9]/g, '').slice(-1).toUpperCase() + '-0317'
+        : me.role === 'approver'
+          ? `${me.approver ?? 1}-0208`
+          : '0101';
+  return `DEMO-${code[me.role]}-${suffix}`;
+}
+
+export function greeting(now: number): string {
+  const h = new Date(now).getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}

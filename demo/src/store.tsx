@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createBackend, type Backend } from './backend';
 import { meLabel, type Me, type Req, type Settings } from './model';
 import { ActionError, needsTick, tick, type Ctx } from './workflow';
+import { SEEDS } from './seed';
 
 interface Store {
   mode: Backend['mode'];
@@ -15,6 +16,8 @@ interface Store {
   /** Runs a workflow action as the signed-in person. Returns an error message, or null when it worked. */
   act: (id: string | null, fn: (c: Ctx) => void) => Promise<{ error: string | null; ctx?: Ctx }>;
   reset: () => Promise<void>;
+  /** Adds the example requests (see seed.ts). */
+  loadExamples: () => Promise<void>;
 }
 
 const StoreContext = createContext<Store | null>(null);
@@ -98,7 +101,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store | null>(
     () =>
       settings
-        ? { mode: b.mode, ready: true, error, requests, settings, me, setMe, now, act, reset: () => b.reset() }
+        ? {
+            mode: b.mode,
+            ready: true,
+            error,
+            requests,
+            settings,
+            me,
+            setMe,
+            now,
+            act,
+            reset: () => b.reset(),
+            loadExamples: async () => {
+              for (const seed of SEEDS) await b.transact(null, 'System', seed);
+            },
+          }
         : null,
     [b, error, requests, settings, me, setMe, now, act],
   );

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { fmt } from '../model';
 import { useStore } from '../store';
 import { Actions, Card, Msg } from '../ui';
-import { CalendarClock, Plus, RotateCcw, Settings, Trash2 } from '../icons';
+import { CalendarClock, Plus, RotateCcw, Settings, Sparkles, Trash2 } from '../icons';
 import { removeSlot, saveResources } from '../workflow';
 import { SlotForm } from './RequestPage';
 
@@ -50,7 +50,8 @@ function ListEditor({ field, title, noun }: { field: 'teams' | 'equipment' | 'un
 }
 
 export default function Admin() {
-  const { settings, requests, act, now, reset } = useStore();
+  const { settings, requests, act, now, reset, loadExamples } = useStore();
+  const [filling, setFilling] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const upcoming = settings.slots.filter((s) => s.start > now).sort((a, b) => a.start - b.start);
 
@@ -110,13 +111,24 @@ export default function Admin() {
         <SlotForm teams={settings.teams} />
       </Card>
 
-      <Card icon={RotateCcw} title="Start over" sub="For trying the prototype again from a clean start.">
+      <Card icon={RotateCcw} title="Example data" sub="Start again from empty, or add example requests so every role has something to see.">
         <p>
           {requests.length} request{requests.length === 1 ? '' : 's'} saved in this browser.
         </p>
         <Actions>
           <button className="danger" onClick={clearAll}>
             <Trash2 /> Delete all requests and reset the rules
+          </button>
+          <button
+            className="alt"
+            disabled={filling}
+            onClick={async () => {
+              setFilling(true);
+              await loadExamples();
+              setFilling(false);
+            }}
+          >
+            <Sparkles /> Add example requests
           </button>
         </Actions>
       </Card>

@@ -1,7 +1,21 @@
-import type { ReactNode } from 'react';
-import { STAGES, ago, isLate, stageOf, statusText, waitingOn, type Req } from './model';
+import { useState, type ReactNode } from 'react';
+import { STAGES, ago, fmtDay, greeting, isLate, meLabel, nextStep, stageOf, statusText, waitingOn, type Me, type Req } from './model';
 import { useStore } from './store';
-import { AlertTriangle, Check, CheckCircle2, Clock, Inbox, Info, User, XCircle, Zap, type LucideIcon } from './icons';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  Inbox,
+  Info,
+  ROLE_ICONS,
+  Sparkles,
+  User,
+  XCircle,
+  Zap,
+  type LucideIcon,
+} from './icons';
 
 const TONE_ICON = { ok: CheckCircle2, err: XCircle, warn: AlertTriangle, info: Info };
 
@@ -131,7 +145,37 @@ export function Empty({ children }: { children: ReactNode }) {
   );
 }
 
-export function RequestTable({ list, empty, showWaiting = true }: { list: Req[]; empty: ReactNode; showWaiting?: boolean }) {
+/** Six small dots showing how far a request has got. */
+export function MiniProgress({ r }: { r: Req }) {
+  const at = stageOf(r.status);
+  const closed = r.status === 'closed';
+  const late = isLate(r);
+  return (
+    <span className="mini-progress" aria-label={`Step ${Math.min(at + 1, 6)} of 6: ${STAGES[at]}`}>
+      {STAGES.map((s, i) => (
+        <i key={s} className={closed || i < at ? 'done' : i === at && r.status !== 'withdrawn' ? (late ? 'late' : 'now') : ''} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Requests as a clickable table. With `me`, the last-but-one column shows what that person should do next;
+ * otherwise it shows who the request is waiting on.
+ */
+export function RequestTable({
+  list,
+  empty,
+  showWaiting = true,
+  me,
+  extra,
+}: {
+  list: Req[];
+  empty: ReactNode;
+  showWaiting?: boolean;
+  me?: Me;
+  extra?: { head: string; cell: (r: Req) => ReactNode };
+}) {
   const { now } = useStore();
   if (!list.length) return <Empty>{empty}</Empty>;
   return (
@@ -140,9 +184,10 @@ export function RequestTable({ list, empty, showWaiting = true }: { list: Req[];
         <thead>
           <tr>
             <th>Reference</th>
-            <th>Test</th>
+            <th>Progress</th>
             <th>Status</th>
-            {showWaiting && <th>Waiting on</th>}
+            {me ? <th>Next step</th> : showWaiting && <th>Waiting on</th>}
+            {extra && <th>{extra.head}</th>}
             <th>Updated</th>
           </tr>
         </thead>
@@ -151,18 +196,101 @@ export function RequestTable({ list, empty, showWaiting = true }: { list: Req[];
             <tr key={r.id} onClick={() => (location.hash = `/r/${r.id}`)}>
               <td>
                 <a href={`#/r/${r.id}`}>{r.id}</a>
-                <div className="small muted">{r.unit}</div>
+                <div className="small muted">
+                  {r.unit} · {r.testType}
+                </div>
               </td>
-              <td>{r.testType}</td>
+              <td>
+                <MiniProgress r={r} />
+              </td>
               <td>
                 <StatusPill r={r} />
               </td>
-              {showWaiting && <td>{waitingOn(r)}</td>}
+              {me ? (
+                <td>
+                  <span className="next-step">
+                    {nextStep(r, me)} <ArrowRight />
+                  </span>
+                </td>
+              ) : (
+                showWaiting && <td>{waitingOn(r)}</td>
+              )}
+              {extra && <td>{extra.cell(r)}</td>}
               <td className="small muted nowrap">{ago(r.updatedAt, now)}</td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+export interface TileDef {
+  label: string;
+  value: ReactNode;
+  icon: LucideIcon;
+  tone?: 'alert' | 'good';
+  hint?: string;
+}
+
+/** Greeting, who is signed in, and the role's key numbers. */
+export function DashHeader({ me, intro, tiles, action }: { me: Me; intro: string; tiles?: TileDef[]; action?: ReactNode }) {
+  const { now } = useStore();
+  const Icon = ROLE_ICONS[me.role];
+  return (
+    <section className="dash-head">
+      <div className="dash-top">
+        <span className="dash-role-icon">
+          <Icon />
+        </span>
+        <div className="dash-hello">
+          <span className="dash-date">{fmtDay(now)}</span>
+          <h1>
+            {greeting(now)}, {meLabel(me)}
+          </h1>
+          <p>{intro}</p>
+        </div>
+        {action && <div className="dash-action">{action}</div>}
+      </div>
+      {tiles && (
+        <div className="dash-tiles">
+          {tiles.map((t) => (
+            <div key={t.label} className={`dash-tile ${t.tone ?? ''}`}>
+              <span className="dash-tile-label">
+                <t.icon /> {t.label}
+              </span>
+              <b>{t.value}</b>
+              {t.hint && <span className="dash-tile-hint">{t.hint}</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Shown when there are no requests at all: offers to fill the prototype with examples. */
+export function ExamplesPrompt() {
+  const { requests, loadExamples } = useStore();
+  const [busy, setBusy] = useState(false);
+  if (requests.length) return null;
+  return (
+    <div className="examples-prompt">
+      <Sparkles />
+      <div>
+        <b>No requests yet.</b> Fill the prototype with about ten example requests at different stages, so every role has
+        something to see. Or start from scratch by signing in as a Requester.
+      </div>
+      <button
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          await loadExamples();
+          setBusy(false);
+        }}
+      >
+        <Sparkles /> Fill with example requests
+      </button>
     </div>
   );
 }

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { ago, isMine, isMyTask, meLabel, type Me } from './model';
+import { ago, isMine, isMyTask, meLabel, type Me, type RoleId } from './model';
 import { StoreProvider, useRoute, useStore } from './store';
 import SignIn from './pages/SignIn';
 import Home from './pages/Home';
 import NewRequest from './pages/NewRequest';
 import RequestPage from './pages/RequestPage';
+import Login from './pages/Login';
 import Landing, { Brand } from './pages/Landing';
 import { ActorIcon } from './ui';
-import { ArrowLeftRight, Bell as BellIcon, ListTodo, Plus, ROLE_ICONS, ShieldCheck } from './icons';
+import { Bell as BellIcon, ListTodo, LogOut, Plus, ROLE_ICONS, ShieldCheck } from './icons';
 
 export default function App() {
   return (
@@ -25,7 +26,9 @@ function Shell() {
 
   const RoleIcon = me ? ROLE_ICONS[me.role] : ShieldCheck;
   let page;
-  if (!me || route === '/signin') page = <SignIn />;
+  const loginRole = route.startsWith('/login/') ? (route.slice(7) as RoleId) : null;
+  if (loginRole) page = <Login role={loginRole} />;
+  else if (!me || route === '/signin') page = <SignIn />;
   else if (route === '/new' && me.role === 'requester') page = <NewRequest />;
   else if (route.startsWith('/r/')) page = <RequestPage id={decodeURIComponent(route.slice(3))} />;
   else page = <Home />;
@@ -42,7 +45,7 @@ function Shell() {
         <a className="brand" href="#/home" aria-label="NDLEA Integrity Testing, overview">
           <Brand small />
         </a>
-        {me && route !== '/signin' && (
+        {me && route !== '/signin' && !loginRole && (
           <nav className="top-nav">
             <a href="#/" className={route === '/' ? 'on' : ''}>
               <ListTodo /> My tasks
@@ -54,7 +57,7 @@ function Shell() {
             )}
           </nav>
         )}
-        {me && route !== '/signin' && (
+        {me && route !== '/signin' && !loginRole && (
           <div className="top-right">
             <Bell me={me} />
             <span className="viewing">
@@ -67,7 +70,7 @@ function Shell() {
                 location.hash = '/signin';
               }}
             >
-              <ArrowLeftRight /> Switch role
+              <LogOut /> Sign out
             </button>
           </div>
         )}

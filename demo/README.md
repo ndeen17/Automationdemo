@@ -11,7 +11,9 @@ All names and numbers are examples. Work is saved in the browser it is opened in
 
 Double-click **`dist/index.html`**. It is one self-contained file and needs no internet, so it can go on a USB stick.
 
-To start over, sign in as **Administrator** and choose **Delete all requests and reset the rules**.
+Choose a role, then sign in on its prototype sign-in page (the details are examples; any password works).
+
+To fill every dashboard, press **Fill with example requests** (shown while there are none) or, as **Administrator**, **Add example requests**. To start over, sign in as **Administrator** and choose **Delete all requests and reset the rules**.
 
 ## Share it as a web link (optional)
 
