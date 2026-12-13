@@ -32,6 +32,12 @@ function Shell() {
 
   return (
     <>
+      <div className="masthead">
+        <div className="masthead-inner masthead-app">
+          <span>National Drug Law Enforcement Agency</span>
+          <span className="masthead-note">Integrity Testing · prototype for internal review</span>
+        </div>
+      </div>
       <header className="top">
         <a className="brand" href="#/home" aria-label="NDLEA Integrity Testing, overview">
           <Brand small />
