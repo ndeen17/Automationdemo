@@ -31,7 +31,7 @@ export default function Login({ role }: { role: RoleId }) {
     // A short pause so it feels like signing in; nothing is sent anywhere.
     setTimeout(() => {
       setMe(me);
-      location.hash = '/';
+      location.hash = '/tasks';
     }, 650);
   }
 

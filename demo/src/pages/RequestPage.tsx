@@ -28,14 +28,14 @@ export default function RequestPage({ id }: { id: string }) {
     return (
       <Card title="Request not found" icon={SearchX}>
         <p>There’s no request called {id}. It may have been removed when the data was reset.</p>
-        <a className="back" href="#/"><ArrowLeft /> Back to my tasks</a>
+        <a className="back" href="#/tasks"><ArrowLeft /> Back to my tasks</a>
       </Card>
     );
   const mine = me ? isMyTask(r, me) : false;
 
   return (
     <>
-      <a className="back" href="#/">
+      <a className="back" href="#/tasks">
         <ArrowLeft /> Back to my tasks
       </a>
       <Card

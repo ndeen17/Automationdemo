@@ -22,7 +22,7 @@ function Shell() {
   const { me, setMe, error } = useStore();
   const [route] = useRoute();
 
-  if (route === '/home' || (!me && route === '/')) return <Landing />;
+  if (route === '/' || route === '/home') return <Landing />;
 
   const RoleIcon = me ? ROLE_ICONS[me.role] : ShieldCheck;
   let page;
@@ -47,7 +47,7 @@ function Shell() {
         </a>
         {me && route !== '/signin' && !loginRole && (
           <nav className="top-nav">
-            <a href="#/" className={route === '/' ? 'on' : ''}>
+            <a href="#/tasks" className={route === '/tasks' ? 'on' : ''}>
               <ListTodo /> My tasks
             </a>
             {me.role === 'requester' && (

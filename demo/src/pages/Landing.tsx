@@ -106,7 +106,7 @@ export function Brand({ small, light }: { small?: boolean; light?: boolean }) {
 export default function Landing() {
   const { me } = useStore();
   const [menu, setMenu] = useState(false);
-  const open = () => go(me ? '/' : '/signin');
+  const open = () => go(me ? '/tasks' : '/signin');
   const openLabel = me ? 'Back to my tasks' : 'Open the prototype';
   const jump = (id: string) => {
     setMenu(false);
